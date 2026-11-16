@@ -1,0 +1,19 @@
+/* latex-css — Design Tokens */
+/* Curated by Design Atlas collector (source: style.css :root, v1.14.0) */
+:root {
+  --font-family-primary: "Latin Modern", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-size-base: 1rem;
+  --line-height: 1.8;
+  --measure: 80ch;
+  --text-indent: 1.463rem; /* LaTeX 12pt article 的段落首行缩进 */
+  --border-width-thick: 2.27px; /* booktabs 粗线 */
+  --border-width-thin: 1.36px; /* booktabs 细线 */
+  --palette-1: #f9fafb; /* 页面底（hsl 210 20% 98%） */
+  --palette-2: #1b1818; /* 正文墨色（hsl 0 5% 10%） */
+  --palette-3: #1660f3; /* 链接 / focus 蓝 */
+  --palette-4: #a80000; /* visited 深红 */
+  --palette-5: #e8edf2; /* 代码块底（5% 黑压白） */
+  --palette-6: #636363; /* 脚注分隔线 */
+  --palette-7: #ddd688; /* 旁注锚点高亮条 */
+  --palette-8: #000000; /* 表格 booktabs 线 */
+}

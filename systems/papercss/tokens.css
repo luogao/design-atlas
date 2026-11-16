@@ -1,0 +1,22 @@
+/* papercss — Design Tokens */
+/* Curated by Design Atlas collector (source: dist/paper.css, html{} + .paper-btn) */
+:root {
+  --font-family-primary: "Neucha", "Patrick Hand SC", sans-serif;
+  --font-family-heading: "Patrick Hand SC", "Neucha", sans-serif;
+  --font-size-base: 20px;
+  /* 手绘抖动圆角：每角 x/y 半径差 15 倍，边框看起来像笔画的 */
+  --border-radius-sketch: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  --border-width: 2px;
+  --shadow-regular: 15px 28px 25px -18px rgba(0, 0, 0, 0.2);
+  --shadow-card: -1px 5px 35px -9px rgba(0, 0, 0, 0.2);
+  --palette-1: #41403e; /* 正文/描边墨色 */
+  --palette-2: #ffffff; /* 纸底 */
+  --palette-3: #0b74d5; /* 蓝 accent */
+  --palette-4: #86a361; /* 绿 success */
+  --palette-5: #ddcd45; /* 黄 warning */
+  --palette-6: #a7342d; /* 红 danger */
+  --palette-7: #868e96; /* 灰 muted */
+  --palette-8: #f5f0c6; /* 黄浅底 */
+  --palette-9: #d8ebfd; /* 蓝浅底 */
+  --palette-10: #cdcccb; /* 卡片描边 */
+}

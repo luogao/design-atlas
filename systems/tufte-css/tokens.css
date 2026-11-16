@@ -1,0 +1,17 @@
+/* tufte-css — Design Tokens */
+/* Curated by Design Atlas collector (source: tufte.css body / sidenote rules) */
+:root {
+  --font-family-primary: et-book, Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-size-base: 15px;
+  --line-height: 1.6;
+  --page-width: 87.5%;
+  --page-max-width: 1400px;
+  --content-offset: 12.5%; /* 正文左缩进，右侧让给旁注 */
+  --sidenote-width: 50%;
+  --sidenote-offset: -60%; /* 旁注推出右边界 */
+  --palette-1: #fffff8; /* 奶油纸底 */
+  --palette-2: #111111; /* 正文墨色 */
+  --palette-3: #151515; /* 标题 */
+  --palette-4: #dddddd; /* 分隔线 / 引用边 */
+  --palette-5: #cccccc; /* 次要边框 */
+}

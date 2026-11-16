@@ -1,8 +1,8 @@
 {
   "$schema": "./manifest.schema.json",
   "version": "1.0.0",
-  "updated": "2026-06-21",
-  "count": 94,
+  "updated": "2026-11-16",
+  "count": 97,
   "categories": [
     {
       "id": "os-interfaces",
@@ -3143,6 +3143,110 @@
       "one_liner": "2015 年的「印刷书页」classless 样式 — Palatino 衬线 + 1.5rem 垂直节奏 + ch 单位测宽，旁注浮到页边，读起来像排过版的纸书",
       "best_for": "长文、散文、书籍式文档、个人日志",
       "year": 2015
+    },
+    {
+      "id": "papercss",
+      "name": "PaperCSS",
+      "category": "print-craft",
+      "tags": [
+        "hand-drawn",
+        "sketch",
+        "paper",
+        "playful",
+        "wobbly",
+        "comic"
+      ],
+      "source": {
+        "type": "theme-css",
+        "repo": "https://github.com/papercss/papercss",
+        "author": "papercss",
+        "license": "ISC"
+      },
+      "palette": [
+        "#41403e",
+        "#ffffff",
+        "#0b74d5",
+        "#86a361",
+        "#ddcd45",
+        "#a7342d",
+        "#868e96",
+        "#cdcccb"
+      ],
+      "tokens": "systems/papercss/tokens.css",
+      "style_md": "systems/papercss/STYLE.md",
+      "demo_url": "https://getpapercss.com",
+      "preview": "systems/papercss/preview.png",
+      "one_liner": "手绘稿风 CSS 框架 — 20px 手写体 Neucha + 2px 歪扭描边（抖动圆角 255px/15px），按钮和卡片像随手画在纸上的框",
+      "best_for": "教程页、玩具项目、个人小站、报错页等不必太严肃的界面",
+      "year": 2017
+    },
+    {
+      "id": "tufte-css",
+      "name": "Tufte CSS",
+      "category": "print-craft",
+      "tags": [
+        "typography",
+        "editorial",
+        "sidenotes",
+        "serif",
+        "monochrome",
+        "academic"
+      ],
+      "source": {
+        "type": "theme-css",
+        "repo": "https://github.com/edwardtufte/tufte-css",
+        "author": "edwardtufte",
+        "license": "MIT"
+      },
+      "palette": [
+        "#fffff8",
+        "#111111",
+        "#151515",
+        "#dddddd",
+        "#cccccc"
+      ],
+      "tokens": "systems/tufte-css/tokens.css",
+      "style_md": "systems/tufte-css/STYLE.md",
+      "demo_url": "https://edwardtufte.github.io/tufte-css/",
+      "preview": "systems/tufte-css/preview.png",
+      "one_liner": "Tufte 讲义排版 — ET Book 衬线 + 15px 基准正文，正文左退 12.5%、右侧 50% 宽旁注推去页边，像 Edward Tufte 的纸质讲义",
+      "best_for": "长文阅读页、研究笔记、论文解读、带大量旁注的教程",
+      "year": 2014
+    },
+    {
+      "id": "latex-css",
+      "name": "LaTeX.css",
+      "category": "print-craft",
+      "tags": [
+        "academic",
+        "latex",
+        "serif",
+        "print",
+        "document",
+        "justified"
+      ],
+      "source": {
+        "type": "theme-css",
+        "repo": "https://github.com/vincentdoerig/latex-css",
+        "author": "vincentdoerig",
+        "license": "MIT"
+      },
+      "palette": [
+        "#f9fafb",
+        "#1b1818",
+        "#1660f3",
+        "#a80000",
+        "#e8edf2",
+        "#636363",
+        "#ddd688"
+      ],
+      "tokens": "systems/latex-css/tokens.css",
+      "style_md": "systems/latex-css/STYLE.md",
+      "demo_url": "https://latex.vercel.app",
+      "preview": "systems/latex-css/preview.png",
+      "one_liner": "网页上的 LaTeX 论文 — Latin Modern 字体 + 1.463rem 首行缩进 + booktabs 粗细表线，80ch 两端对齐，裸 HTML 出 PDF 论文质感",
+      "best_for": "论文预印本、课程讲义、技术笔记、带数学推导的长文",
+      "year": 2020
     }
   ],
   "sources": [
@@ -3605,6 +3709,39 @@
       "license": "ISC",
       "description": "Curtis McEnroe 的文本优先样式表：Palatino 正文、minor-third 字阶、78ch 测宽、aside/figure 浮页边做旁注，3KB 无 JS",
       "url": "https://writ.cmcenroe.me",
+      "count": 1
+    },
+    {
+      "id": "papercss",
+      "name": "papercss",
+      "repo": "https://github.com/papercss/papercss",
+      "author": "papercss",
+      "type": "theme-css",
+      "license": "ISC",
+      "description": "PaperCSS — 手绘稿风 CSS 框架，20px 手写体 + 抖动圆角 + 大而软的下垂阴影，Bootstrap 式组件集换成圆珠笔皮肤",
+      "url": "https://getpapercss.com",
+      "count": 1
+    },
+    {
+      "id": "tufte-css",
+      "name": "tufte-css",
+      "repo": "https://github.com/edwardtufte/tufte-css",
+      "author": "edwardtufte",
+      "type": "theme-css",
+      "license": "MIT",
+      "description": "Tufte CSS — Tufte 讲义排版，ET Book 衬线 + 宽边距 + 自动编号旁注，单文件不到 10KB",
+      "url": "https://edwardtufte.github.io/tufte-css/",
+      "count": 1
+    },
+    {
+      "id": "latex-css",
+      "name": "latex-css",
+      "repo": "https://github.com/vincentdoerig/latex-css",
+      "author": "vincentdoerig",
+      "type": "theme-css",
+      "license": "MIT",
+      "description": "LaTeX.css — 复刻 LaTeX 论文排版，Latin Modern 字体 + 首行缩进 + booktabs 表线 + CSS counter 自动编号",
+      "url": "https://latex.vercel.app",
       "count": 1
     }
   ]
