@@ -1,0 +1,15 @@
+/* paper-css — Design Tokens */
+/* Curated by Design Atlas collector (source: cognitom/paper-css paper.css) */
+/* 这套系统没有配色系统，只有纸张尺寸 + 打印/屏幕两套上下文 */
+:root {
+  --sheet-a3: 297mm 419mm;
+  --sheet-a4: 210mm 296mm;
+  --sheet-a5: 148mm 209mm;
+  --sheet-letter: 216mm 279mm;
+  --sheet-legal: 216mm 356mm;
+  --padding-presets: 10mm | 15mm | 20mm | 25mm;
+  --sheet-gutter: 5mm auto; /* 屏幕预览时纸张间距 */
+  --sheet-shadow: 0 .5mm 2mm rgba(0, 0, 0, .3); /* 纸张投影，单位是 mm 不是 px */
+  --palette-1: #e0e0e0; /* 屏幕预览的桌面底色 */
+  --palette-2: #ffffff; /* 纸张色 */
+}

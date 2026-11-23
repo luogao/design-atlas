@@ -1,8 +1,8 @@
 {
   "$schema": "./manifest.schema.json",
   "version": "1.0.0",
-  "updated": "2026-11-16",
-  "count": 97,
+  "updated": "2026-06-21",
+  "count": 100,
   "categories": [
     {
       "id": "os-interfaces",
@@ -3247,6 +3247,110 @@
       "one_liner": "网页上的 LaTeX 论文 — Latin Modern 字体 + 1.463rem 首行缩进 + booktabs 粗细表线，80ch 两端对齐，裸 HTML 出 PDF 论文质感",
       "best_for": "论文预印本、课程讲义、技术笔记、带数学推导的长文",
       "year": 2020
+    },
+    {
+      "id": "github-markdown-css",
+      "name": "github-markdown-css",
+      "category": "web-eras",
+      "tags": [
+        "github",
+        "markdown",
+        "docs",
+        "minimal",
+        "sans-serif",
+        "neutral",
+        "developer"
+      ],
+      "source": {
+        "type": "theme-css",
+        "repo": "https://github.com/sindresorhus/github-markdown-css",
+        "author": "sindresorhus",
+        "license": "MIT"
+      },
+      "palette": [
+        "#ffffff",
+        "#f6f8fa",
+        "#1f2328",
+        "#59636e",
+        "#0969da",
+        "#d1d9e0",
+        "#fff8c5"
+      ],
+      "tokens": "systems/github-markdown-css/tokens.css",
+      "style_md": "systems/github-markdown-css/STYLE.md",
+      "demo_url": "https://sindresorhus.com/github-markdown-css",
+      "preview": "systems/github-markdown-css/preview.png",
+      "one_liner": "GitHub 文档排版 — 16px/1.5 系统无衬线 + 半透明标题下划线 + 6px 圆角灰底代码块，把 README 原样搬到任何页面上",
+      "best_for": "README / 文档页嵌入、技术博客正文、Changelog 与条款页",
+      "year": 2017
+    },
+    {
+      "id": "simple-css",
+      "name": "simple.css",
+      "category": "web-eras",
+      "tags": [
+        "classless",
+        "minimal",
+        "sans-serif",
+        "readable",
+        "documentation",
+        "blog",
+        "accessible"
+      ],
+      "source": {
+        "type": "classless-css",
+        "repo": "https://github.com/kevquirk/simple.css",
+        "author": "kevquirk",
+        "license": "MIT"
+      },
+      "palette": [
+        "#ffffff",
+        "#f5f7ff",
+        "#212121",
+        "#585858",
+        "#0d47a1",
+        "#1266e2",
+        "#898ea4",
+        "#d81b60"
+      ],
+      "tokens": "systems/simple-css/tokens.css",
+      "style_md": "systems/simple-css/STYLE.md",
+      "demo_url": "https://simplecss.org",
+      "preview": "systems/simple-css/preview.png",
+      "one_liner": "无 class 的极简站点骨架 — 1.15rem/1.5 系统字体 + 45rem 中栏 + 单一深蓝强调色，只写语义 HTML 就是一张干净的文档页",
+      "best_for": "个人博客、文档站、单页说明、Changelog、简历、内网工具管理页",
+      "year": 2020
+    },
+    {
+      "id": "paper-css",
+      "name": "paper-css",
+      "category": "print-craft",
+      "tags": [
+        "print",
+        "paper",
+        "a4",
+        "page-layout",
+        "minimal",
+        "document",
+        "css-only"
+      ],
+      "source": {
+        "type": "theme-css",
+        "repo": "https://github.com/cognitom/paper-css",
+        "author": "cognitom",
+        "license": "MIT"
+      },
+      "palette": [
+        "#e0e0e0",
+        "#ffffff"
+      ],
+      "tokens": "systems/paper-css/tokens.css",
+      "style_md": "systems/paper-css/STYLE.md",
+      "demo_url": "https://github.com/cognitom/paper-css",
+      "preview": "systems/paper-css/preview.png",
+      "one_liner": "让浏览器里的 HTML 直接分页成 A4/A5/Letter 纸 — 用 .sheet 包一层 + body 标纸张名，打印出来就是真纸张尺寸",
+      "best_for": "简历、发票、证书、合同、报告等浏览器出 PDF 的场景",
+      "year": 2014
     }
   ],
   "sources": [
@@ -3742,6 +3846,39 @@
       "license": "MIT",
       "description": "LaTeX.css — 复刻 LaTeX 论文排版，Latin Modern 字体 + 首行缩进 + booktabs 表线 + CSS counter 自动编号",
       "url": "https://latex.vercel.app",
+      "count": 1
+    },
+    {
+      "id": "github-markdown-css",
+      "name": "github-markdown-css",
+      "repo": "https://github.com/sindresorhus/github-markdown-css",
+      "author": "sindresorhus",
+      "type": "theme-css",
+      "license": "MIT",
+      "description": "GitHub 文档排版 — 把 github.com 渲染 README 的样式抽成单文件 CSS，7 个明暗变体，挂在 .markdown-body 上即用",
+      "url": "https://sindresorhus.com/github-markdown-css",
+      "count": 1
+    },
+    {
+      "id": "simple-css",
+      "name": "simple.css",
+      "repo": "https://github.com/kevquirk/simple.css",
+      "author": "kevquirk",
+      "type": "classless-css",
+      "license": "MIT",
+      "description": "simple.css — 零 class 的极简站点骨架，45rem 中栏 + 单一深蓝强调色 + 内置暗色，只写语义 HTML",
+      "url": "https://simplecss.org",
+      "count": 1
+    },
+    {
+      "id": "paper-css",
+      "name": "paper-css",
+      "repo": "https://github.com/cognitom/paper-css",
+      "author": "cognitom",
+      "type": "theme-css",
+      "license": "MIT",
+      "description": "paper-css — 纯纸张尺寸系统，A3/A4/A5/letter/legal 分页 + 屏幕投影预览 + 打印修正，1.5KB",
+      "url": "https://github.com/cognitom/paper-css",
       "count": 1
     }
   ]

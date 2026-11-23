@@ -82,6 +82,37 @@ def browser_close():
     subprocess.run(['opencli', 'browser', OPENCLI_SESSION, 'close'],
                    capture_output=True, timeout=5)
 
+def fetch_raw_text(url, timeout=20):
+    """Fetch raw text over plain HTTPS (urllib → proxy → jsdelivr fallback).
+
+    2026-11-23: fetching raw.githubusercontent.com *inside* the opencli browser
+    context timed out after 30s (auto-collect crashed in scrape_awesome_css_list).
+    Plain curl/urllib to the same URL works in <1s, so don't route raw reads
+    through the browser at all.
+    """
+    import urllib.request
+    attempts = [
+        (url, None),
+        (url, 'http://127.0.0.1:7897'),
+    ]
+    m = re.match(r'https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/(.+)', url)
+    if m:
+        owner, repo, branch, path = m.groups()
+        attempts.append((f'https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}/{path}', None))
+    for u, proxy in attempts:
+        try:
+            if proxy:
+                opener = urllib.request.build_opener(
+                    urllib.request.ProxyHandler({'http': proxy, 'https': proxy}))
+            else:
+                opener = urllib.request.build_opener()
+            req = urllib.request.Request(u, headers={'User-Agent': 'design-atlas-collector'})
+            with opener.open(req, timeout=timeout) as r:
+                return r.read().decode('utf-8', 'replace')
+        except Exception:
+            continue
+    return ''
+
 def _parse_json_lenient(out):
     """从 opencli eval 输出中提取 JSON，去掉 'Update available' / 'npm install' 等噪声行。"""
     if not out:
@@ -285,15 +316,10 @@ def scrape_awesome_css_list():
         branch = meta.get('default_branch', 'master')
         body = ''
         for fname in ('readme.md', 'README.md', 'README.markdown'):
-            js = (
-                f"(async()=>{{var r=await fetch("
-                f"'https://raw.githubusercontent.com/{lst}/{branch}/{fname}');"
-                f"if(!r.ok) return 'FAIL_'+r.status; return await r.text()}})()"
-            )
-            out = browser_eval(js)
-            out = '\n'.join(l for l in out.splitlines()
-                            if l.strip() and 'Update available' not in l and 'npm install' not in l).strip()
-            if out and not out.startswith('FAIL_'):
+            out = fetch_raw_text(
+                f'https://raw.githubusercontent.com/{lst}/{branch}/{fname}')
+            out = out.strip()
+            if out and not out.startswith('404'):
                 body = out
                 break
         if not body:
