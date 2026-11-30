@@ -279,6 +279,16 @@ def scrape_github_search():
         "riso print css style",
         "css zine stylesheet",
         "pixel art css library",
+        # 补充：topic 检索（2026-11-30，关键词查询已枯竭，topic 命中率高）
+        "topic:classless-css stars:>=300",
+        "topic:css-theme stars:>=500",
+        "topic:css-framework stars:>=800",
+        "topic:neo-brutalism stars:>=300",
+        "topic:terminal-theme stars:>=300",
+        "topic:minimal-css stars:>=300",
+        "topic:typography css stars:>=500",
+        "topic:css-library stars:>=500",
+        "topic:design-system css stars:>=1000",
     ]
     all_repos = []
     seen_urls = set()

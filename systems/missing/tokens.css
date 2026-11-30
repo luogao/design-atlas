@@ -1,0 +1,48 @@
+/* missing.css — Design Tokens */
+/* Curated by Design Atlas collector (source: bigskysoftware/missing src/variables.css + core/colors.css, BSD-2-Clause) */
+:root {
+  /* 语义色（全部走 light-dark()，自动跟随系统深浅色） */
+  --fg: light-dark(#3a3a37, #f8fafb);        /* → gray-10 / gray-0 */
+  --muted-fg: light-dark(#3a3a37, #ebedef);  /* → gray-10 / gray-2 */
+  --faded-fg: light-dark(#979b9d, #7e8282);  /* → gray-6 / gray-7 */
+  --bg: light-dark(#f8fafb, #121210);        /* → gray-0 / gray-12 */
+  --box-bg: #f2f4f6;                         /* plain 色道 */
+  --interactive-bg: light-dark(#d1d6d8, #666968);
+  --accent: light-dark(#145591, #a5d8ff);    /* blue-10 / blue-2 */
+  --muted-accent: light-dark(#666968, #b1b6b9);
+
+  /* 色道 colorways：.info / .ok / .warn / .bad 各改这三个值 */
+  --info-bg: light-dark(#f8fafb, #121210);   /* blue-1 / blue-12 */
+  --ok-bg: light-dark(#d3f9d8, #133d1b);     /* green-1 / green-12 */
+  --bad-bg: light-dark(#fff5f5, #7d1a1a);    /* red-0 / red-12 */
+  --warn-bg: light-dark(#fff3bf, #663500);   /* yellow-1 / yellow-12 */
+
+  /* 排版 */
+  --main-font: 'Source Sans 3', 'Source Sans Pro', -apple-system, system-ui, sans-serif;
+  --secondary-font: var(--main-font);
+  --display-font: var(--secondary-font);
+  --mono-font: 'M Plus Code Latin', monospace, monospace;
+  --line-length: 40rem;          /* 正文栏宽 */
+  --rhythm: 1.4rem;              /* 垂直节奏（已弃用但保留供 calc） */
+  --gap: calc(var(--rhythm) * var(--density, 1));
+
+  /* 边与角：1px 灰阶硬边 + 0.2rem 近直角 */
+  --border-width: 1px;
+  --border-style: solid;
+  --border-radius: .2rem;
+  --interactive-border-radius: .2rem;
+  --tab-border-radius: .4em;
+
+  /* 控件尺寸 */
+  --input-inline-size: 20ch;
+
+  /* 卡片色板（colar 灰阶 + 一道蓝） */
+  --palette-1: #f8fafb;
+  --palette-2: #ebedef;
+  --palette-3: #d1d6d8;
+  --palette-4: #666968;
+  --palette-5: #3a3a37;
+  --palette-6: #121210;
+  --palette-7: #145591;
+  --palette-8: #a5d8ff;
+}

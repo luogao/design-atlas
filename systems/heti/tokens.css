@@ -1,0 +1,60 @@
+/* heti (赫蹏) — Design Tokens */
+/* Curated by Design Atlas collector (source: sivan/heti lib/_variables.scss, MIT) */
+/* 纯排版框架：源码不含任何颜色定义，配色取文档默认墨/纸 */
+:root {
+  /* 行与网格 */
+  --line-length: 42em;            /* 正文行宽上限 */
+  --line-height-normal: 1.5;
+  --line-height-expanded-ultra: 2.25;
+  --text-indent-length: 2em;      /* 段首缩进 = 两个汉字宽 */
+
+  /* 正文字号 */
+  --font-size-normal: 16px;
+  --font-size-large: 18px;
+  --font-size-x-large: 20px;
+  --font-size-small: 14px;
+  --font-size-x-small: 12px;
+
+  /* 标题：字号 / 行盒高度（网格对齐用） */
+  --font-size-h1: 32px;
+  --line-height-size-h1: 48px;
+  --font-size-h2: 24px;
+  --line-height-size-h2: 36px;
+  --font-size-h3: 20px;
+  --line-height-size-h3: 36px;
+  --font-size-h4: 18px;
+  --line-height-size-h4: 24px;
+  --font-size-h5: 16px;
+  --line-height-size-h5: 24px;
+  --font-size-h6: 14px;
+  --line-height-size-h6: 24px;
+
+  /* 字距 */
+  --letter-spacing-normal: 0;
+  --letter-spacing-small: 0.01em;
+  --letter-spacing-medium: 0.02em;
+  --letter-spacing-large: 0.05em;
+
+  /* 字重 */
+  --font-weight-lighter: 200;
+  --font-weight-normal: 400;
+  --font-weight-bold: 600;
+  --font-weight-bolder: 800;
+
+  /* 字体族（含随包分发的 Heti Hei/Song/Kai，仅桌面端） */
+  --font-family-hei: "Helvetica Neue", helvetica, arial, "Heti Hei", sans-serif;
+  --font-family-song: "Times New Roman", times, "Heti Song", serif;
+  --font-family-kai: "Times New Roman", times, "Heti Kai", serif;
+  --font-family-mono: "SFMono-Regular", consolas, "Liberation Mono", menlo, courier;
+
+  /* 标点方案：cn（GB/T 15834）| tw（重订标点手册）| common */
+  --chinese-quote-set: "common";
+
+  /* 分栏 */
+  --column-width: 24em;
+
+  /* 中性纸墨（框架本身不定色，这里取文档默认黑白） */
+  --palette-1: #ffffff;
+  --palette-2: #1a1a1a;
+  --palette-3: #767676;
+}

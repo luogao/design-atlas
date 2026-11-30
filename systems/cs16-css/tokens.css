@@ -1,0 +1,44 @@
+/* cs16.css — Design Tokens */
+/* Curated by Design Atlas collector (source: ekmas/cs16.css src/cs16.css, MIT) */
+/* Counter-Strike 1.6 HUD 调色：橄榄绿面板 + 金黄强调 + 双灰斜切浮雕边框 */
+:root {
+  /* 面板 */
+  --bg: #4a5942;                 /* 主面板橄榄绿 */
+  --secondary-bg: #3e4637;       /* 凹槽/次级面板 */
+
+  /* 文字 */
+  --text: #dedfd6;               /* 主文字（微绿的米白） */
+  --secondary-text: #d8ded3;
+  --text-3: #a0aa95;             /* 三级文字 */
+  --disabled-text: #292c21;
+  --disabled-text-shadow: #75806f; /* 1px 1px 硬阴影做「刻入」感 */
+
+  /* 强调 */
+  --accent: #c4b550;             /* HUD 金黄 */
+  --secondary-accent: #958831;   /* 按下态/次级金黄 */
+
+  /* 浮雕边框（左上浅、右下深 = 凸起；:active 时对调 = 按下） */
+  --border-light: #8c9284;
+  --border-dark: #292c21;
+  --outline: #000;
+
+  /* 控件 */
+  --slider: #7f8c7f;
+  --slider-bg: #1f1f1f;
+  --scrollbar-track: #5a6a50;
+
+  /* 排版：ArialPixel 点阵字体，随包 ttf */
+  --font-family: ArialPixel, system-ui, sans-serif;
+  --line-height: 1.5;
+  --font-size: 16px;
+
+  /* 卡片色板 */
+  --palette-1: #4a5942;
+  --palette-2: #3e4637;
+  --palette-3: #292c21;
+  --palette-4: #8c9284;
+  --palette-5: #c4b550;
+  --palette-6: #958831;
+  --palette-7: #dedfd6;
+  --palette-8: #a0aa95;
+}

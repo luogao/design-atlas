@@ -1,8 +1,8 @@
 {
   "$schema": "./manifest.schema.json",
   "version": "1.0.0",
-  "updated": "2026-06-21",
-  "count": 100,
+  "updated": "2026-11-30",
+  "count": 103,
   "categories": [
     {
       "id": "os-interfaces",
@@ -3351,6 +3351,114 @@
       "one_liner": "让浏览器里的 HTML 直接分页成 A4/A5/Letter 纸 — 用 .sheet 包一层 + body 标纸张名，打印出来就是真纸张尺寸",
       "best_for": "简历、发票、证书、合同、报告等浏览器出 PDF 的场景",
       "year": 2014
+    },
+    {
+      "id": "heti",
+      "name": "赫蹏 heti",
+      "category": "print-craft",
+      "tags": [
+        "cjk",
+        "typography",
+        "serif",
+        "grid",
+        "editorial",
+        "book",
+        "poem",
+        "dark-mode"
+      ],
+      "source": {
+        "type": "typography-css",
+        "repo": "https://github.com/sivan/heti",
+        "author": "sivan",
+        "license": "MIT"
+      },
+      "palette": [
+        "#ffffff",
+        "#1a1a1a",
+        "#767676"
+      ],
+      "tokens": "systems/heti/tokens.css",
+      "style_md": "systems/heti/STYLE.md",
+      "demo_url": "https://sivan.github.io/heti/",
+      "preview": "systems/heti/preview.png",
+      "one_liner": "中文排版增强 — 42em 栏宽、1.5 行高、2em 段首缩进，配 JS 附加脚本自动做中西文混排补空与全角标点挤压，纯排版零配色",
+      "best_for": "中文长文：博客文章、专栏、小说、古籍整理、诗集、注释本、中文文档站",
+      "year": 2020
+    },
+    {
+      "id": "cs16-css",
+      "name": "cs16.css",
+      "category": "gaming",
+      "tags": [
+        "game",
+        "pixel",
+        "dark",
+        "bevel",
+        "olive",
+        "hud",
+        "retro",
+        "component-kit"
+      ],
+      "source": {
+        "type": "theme-css",
+        "repo": "https://github.com/ekmas/cs16.css",
+        "author": "ekmas",
+        "license": "MIT"
+      },
+      "palette": [
+        "#4a5942",
+        "#3e4637",
+        "#292c21",
+        "#8c9284",
+        "#c4b550",
+        "#958831",
+        "#dedfd6",
+        "#a0aa95"
+      ],
+      "tokens": "systems/cs16-css/tokens.css",
+      "style_md": "systems/cs16-css/STYLE.md",
+      "demo_url": "https://cs16.samke.me/",
+      "preview": "systems/cs16-css/preview.png",
+      "one_liner": "Counter-Strike 1.6 界面复刻 — 橄榄绿 #4a5942 面板、金黄 #c4b550 强调、ArialPixel 点阵字体，配 1px 双色斜切浮雕边框的整套 .cs- 控件",
+      "best_for": "游戏主题站点、LAN party 活动页、CS 相关工具与服务器面板、复古游戏 UI 原型",
+      "year": 2024
+    },
+    {
+      "id": "missing",
+      "name": "missing.css",
+      "category": "web-eras",
+      "tags": [
+        "classless",
+        "minimal",
+        "light-dark",
+        "semantic",
+        "utilities",
+        "compact",
+        "documentation"
+      ],
+      "source": {
+        "type": "classless-css",
+        "repo": "https://github.com/bigskysoftware/missing",
+        "author": "bigskysoftware",
+        "license": "BSD-2-Clause"
+      },
+      "palette": [
+        "#f8fafb",
+        "#ebedef",
+        "#d1d6d8",
+        "#666968",
+        "#3a3a37",
+        "#121210",
+        "#145591",
+        "#a5d8ff"
+      ],
+      "tokens": "systems/missing/tokens.css",
+      "style_md": "systems/missing/STYLE.md",
+      "demo_url": "https://missing.style",
+      "preview": "systems/missing/preview.png",
+      "one_liner": "「classless 起步 + 少量组件」那一派 — 0.2rem 近直角、1px 灰阶硬边、light-dark() 自动深浅色，配 info/ok/warn/bad 四条色道",
+      "best_for": "小站点、内部工具、个人项目、文档站、原型 — 需要语义 Markup 就好看但偶尔要组件的场合",
+      "year": 2022
     }
   ],
   "sources": [
@@ -3879,6 +3987,39 @@
       "license": "MIT",
       "description": "paper-css — 纯纸张尺寸系统，A3/A4/A5/letter/legal 分页 + 屏幕投影预览 + 打印修正，1.5KB",
       "url": "https://github.com/cognitom/paper-css",
+      "count": 1
+    },
+    {
+      "id": "heti",
+      "name": "赫蹏 heti",
+      "repo": "https://github.com/sivan/heti",
+      "author": "sivan",
+      "type": "typography-css",
+      "license": "MIT",
+      "description": "中文排版样式增强（CJK typography）— 网格对齐、标点挤压、中西混排补空、古文/诗词/行间注/竖排预设。零颜色声明。",
+      "url": "https://sivan.github.io/heti/",
+      "count": 1
+    },
+    {
+      "id": "cs16-css",
+      "name": "cs16.css",
+      "repo": "https://github.com/ekmas/cs16.css",
+      "author": "ekmas",
+      "type": "theme-css",
+      "license": "MIT",
+      "description": "Counter-Strike 1.6 界面复刻 CSS 库 — 军绿面板 + HUD 金黄 + ArialPixel 点阵字体，1px 双色斜切边框做浮雕，含按钮/输入/滑块/tabs/dialog/tooltip 等 .cs- 控件。",
+      "url": "https://cs16.samke.me/",
+      "count": 1
+    },
+    {
+      "id": "missing",
+      "name": "missing.css",
+      "repo": "https://github.com/bigskysoftware/missing",
+      "author": "bigskysoftware",
+      "type": "classless-css",
+      "license": "BSD-2-Clause",
+      "description": "classless CSS 库（htmx 团队 Big Sky Software）— colar 灰阶 + light-dark() 自动深浅色、1px 硬边、0.2rem 近直角、info/ok/warn/bad 色道，含少量 flex/grid 工具类。",
+      "url": "https://missing.style",
       "count": 1
     }
   ]
