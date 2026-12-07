@@ -1,8 +1,8 @@
 {
   "$schema": "./manifest.schema.json",
   "version": "1.0.0",
-  "updated": "2026-11-30",
-  "count": 103,
+  "updated": "2026-06-21",
+  "count": 105,
   "categories": [
     {
       "id": "os-interfaces",
@@ -3459,6 +3459,72 @@
       "one_liner": "「classless 起步 + 少量组件」那一派 — 0.2rem 近直角、1px 灰阶硬边、light-dark() 自动深浅色，配 info/ok/warn/bad 四条色道",
       "best_for": "小站点、内部工具、个人项目、文档站、原型 — 需要语义 Markup 就好看但偶尔要组件的场合",
       "year": 2022
+    },
+    {
+      "id": "gutenberg",
+      "name": "Gutenberg",
+      "category": "print-craft",
+      "tags": [
+        "typography",
+        "serif",
+        "baseline-grid",
+        "modular-scale",
+        "editorial",
+        "sass",
+        "starter-kit",
+        "minimal"
+      ],
+      "source": {
+        "type": "typography-css",
+        "repo": "https://github.com/matejlatin/Gutenberg",
+        "author": "matejlatin",
+        "license": "CC-BY-3.0"
+      },
+      "palette": [
+        "#ffffff",
+        "#222222",
+        "#888888"
+      ],
+      "tokens": "systems/gutenberg/tokens.css",
+      "style_md": "systems/gutenberg/STYLE.md",
+      "demo_url": "https://matejlatin.github.io/Gutenberg/",
+      "preview": "systems/gutenberg/preview.png",
+      "one_liner": "排版三个旋钮 — 基准字号 100%→112.5%、行高 1.625→1.7、栏宽 35rem≈70 字符，其余间距全由 SASS mixin 对齐 26px/31px 基线网格；Merriweather 衬线 + #222 墨色，附可视化 TURN GRID ON 网格开关",
+      "best_for": "长文阅读站：博客文章、杂志式报道、个人写作站、文档 wiki — 想要「文章页像书」的垂直节奏但不想自己算基线",
+      "year": 2015
+    },
+    {
+      "id": "han-css",
+      "name": "han.css 漢字標準格式",
+      "category": "print-craft",
+      "tags": [
+        "cjk",
+        "typography",
+        "traditional-chinese",
+        "punctuation",
+        "ruby",
+        "vertical",
+        "book",
+        "justified"
+      ],
+      "source": {
+        "type": "typography-css",
+        "repo": "https://github.com/hanzipro/han.css",
+        "author": "ethantw (hanzipro)",
+        "license": "MIT"
+      },
+      "palette": [
+        "#ffffff",
+        "#000000",
+        "#d3d3d3"
+      ],
+      "tokens": "systems/han-css/tokens.css",
+      "style_md": "systems/han-css/STYLE.md",
+      "demo_url": "https://hanzipro.github.io/han.css/",
+      "preview": "systems/han-css/preview.png",
+      "one_liner": "「漢字標準格式」— 按 CLReq/CNS 规格做中文排版的重型框架：标点挤压、行尾点号悬挂、注音 ruby、行间注、直排、章节计数器全在 CSS+JS 层实现，行高 1.3 / 正文 1.7 / 缩进 2em，零配色",
+      "best_for": "繁体中文长文与出版级页面：古籍整理、诗词、注音教材、行间注译本、直排页面，以及需要「标点挤压/悬挂」这类中文原生排版的场合",
+      "year": 2011
     }
   ],
   "sources": [
@@ -4020,6 +4086,28 @@
       "license": "BSD-2-Clause",
       "description": "classless CSS 库（htmx 团队 Big Sky Software）— colar 灰阶 + light-dark() 自动深浅色、1px 硬边、0.2rem 近直角、info/ok/warn/bad 色道，含少量 flex/grid 工具类。",
       "url": "https://missing.style",
+      "count": 1
+    },
+    {
+      "id": "gutenberg",
+      "name": "Gutenberg",
+      "repo": "https://github.com/matejlatin/Gutenberg",
+      "author": "matejlatin",
+      "type": "typography-css",
+      "license": "CC-BY-3.0",
+      "description": "网页排版起步套件（2.8k⭐）：SASS + Grunt，三旋钮控制字号/行高/量尺，所有间距对齐 26px 基线网格，Merriweather 默认主题，带可视化网格开关。",
+      "url": "https://matejlatin.github.io/Gutenberg/",
+      "count": 1
+    },
+    {
+      "id": "han-css",
+      "name": "han.css 漢字標準格式",
+      "repo": "https://github.com/hanzipro/han.css",
+      "author": "ethantw (hanzipro)",
+      "type": "typography-css",
+      "license": "MIT",
+      "description": "中文（繁/简/日）排版框架（2.5k⭐，v3.3.0）：常规化语义元素后叠加标点挤压、点号悬挂、注音 ruby、行间注、直排与章节计数，SASS API 可配置，零配色。",
+      "url": "https://hanzipro.github.io/han.css/",
       "count": 1
     }
   ]

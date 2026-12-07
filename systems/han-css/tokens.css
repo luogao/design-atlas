@@ -1,0 +1,37 @@
+/* han.css — 漢字標準格式 Design Tokens
+   Curated 2026-12-07 · source: src/sass/var/_default.sass（v3.3.0）+ demo/han.css
+   框架本身不含配色；墨/纸/线三值是文档默认的中性占位 */
+:root {
+  /* 行距 */
+  --han-line-height: 1.3;          /* html 全局 */
+  --han-article-line-height: 1.7;  /* article 正文 */
+  --han-article-justify: justify;  /* 两端对齐，中文正文默认开 */
+
+  /* 缩进与断点 */
+  --han-indent: 2em;               /* 段首两个汉字 */
+  --han-indent-md: 1em;            /* 移动端减半 */
+  --han-mobile-device-width: 480px;
+
+  /* 注音 ruby */
+  --han-zhuyin-size: 0.4em;
+  --han-font-path: './font/';
+
+  /* 西文通用字族（CJK 字族由 locale mixin 另给） */
+  --han-sans: 'Helvetica Neue', Helvetica, Arial;
+  --han-serif: Georgia, 'Times New Roman';
+  --han-cursive: 'Apple Chancery', 'Snell Roundhand';
+  --han-mono: Menlo, Consolas, Courier;
+
+  /* 标点 / 强调号 */
+  --han-biaodian-hant: CNS;   /* 繁中标点：CNS 全形 */
+  --han-biaodian-hans: GB;    /* 简中标点：GB */
+  --han-emphasis-shape: filled;
+  --han-emphasis-mark: circle;
+  --han-emphasis-posi: under; /* 日文为 over + sesame */
+
+  /* 中性纸墨（非框架强制） */
+  --color-paper: #ffffff;
+  --color-ink: #000000;
+  --color-rule: #d3d3d3;   /* 仿宋缺字时 i/var 的 3px 双线 */
+  --color-mark: #ffff00;
+}
