@@ -375,6 +375,8 @@ def is_visual_repo(repo_info):
         # 非 CSS 框架：Home Assistant 主题 / 桌面应用 / 元清单
         'home assistant', 'lovelace', 'ha theme',
         'management system', 'library management', 'desktop app',
+        # 反复挤进 top3 但无 CSS 产物的库（2026-12-07 手工加硬）
+        'mathjax', 'rebass', 'styled-system', 'typography.js', 'blotter',
     ]
     if any(s in text_lower for s in hard_skip):
         return False
