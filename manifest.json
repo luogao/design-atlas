@@ -2,7 +2,7 @@
   "$schema": "./manifest.schema.json",
   "version": "1.0.0",
   "updated": "2026-06-21",
-  "count": 105,
+  "count": 109,
   "categories": [
     {
       "id": "os-interfaces",
@@ -3525,6 +3525,145 @@
       "one_liner": "「漢字標準格式」— 按 CLReq/CNS 规格做中文排版的重型框架：标点挤压、行尾点号悬挂、注音 ruby、行间注、直排、章节计数器全在 CSS+JS 层实现，行高 1.3 / 正文 1.7 / 缩进 2em，零配色",
       "best_for": "繁体中文长文与出版级页面：古籍整理、诗词、注音教材、行间注译本、直排页面，以及需要「标点挤压/悬挂」这类中文原生排版的场合",
       "year": 2011
+    },
+    {
+      "id": "typo-css",
+      "name": "typo.css",
+      "category": "print-craft",
+      "tags": [
+        "cjk",
+        "typography",
+        "reset",
+        "punctuation",
+        "ruby",
+        "vertical",
+        "book",
+        "readable"
+      ],
+      "source": {
+        "type": "typography-css",
+        "repo": "https://github.com/sofish/typo.css",
+        "author": "sofish",
+        "license": "MIT"
+      },
+      "palette": [
+        "#ffffff",
+        "#24292f",
+        "#1abc9c",
+        "#fffdd1",
+        "#f8f8f8",
+        "#999999"
+      ],
+      "tokens": "systems/typo-css/tokens.css",
+      "style_md": "systems/typo-css/STYLE.md",
+      "demo_url": "https://typo.built4.fun",
+      "preview": "systems/typo-css/preview.png",
+      "one_liner": "2012 年活到今天的中文排版重设 — 1.75 行高 + 48em 栏宽 + 宋/楷/仿宋三套 helper，2026 版用原生 text-spacing-trim / text-autospace 做标点挤压与中西文留白，零 JS",
+      "best_for": "中文长文与文档站：博客文章、专栏、古籍整理、需要直排/注音/印刷体切换的页面",
+      "year": 2012
+    },
+    {
+      "id": "hackcss",
+      "name": "hackcss",
+      "category": "terminal-tui",
+      "tags": [
+        "terminal",
+        "mono",
+        "dark",
+        "hacker",
+        "grid",
+        "markdown",
+        "single-accent",
+        "doc-site"
+      ],
+      "source": {
+        "type": "theme-css",
+        "repo": "https://github.com/egoist/hackcss",
+        "author": "egoist",
+        "license": "MIT"
+      },
+      "palette": [
+        "#000000",
+        "#cccccc",
+        "#ff2e88",
+        "#333333",
+        "#f0f0f0",
+        "#073642"
+      ],
+      "tokens": "systems/hackcss/tokens.css",
+      "style_md": "systems/hackcss/STYLE.md",
+      "demo_url": "https://hackcss.egoist.dev",
+      "preview": "systems/hackcss/preview.png",
+      "one_liner": "黑底等宽 12px 的极客框架 — 全站一支粉色 #ff2e88 强调，四套主题（hack / dark / standard / solarized-dark），带 grid + card + markdown 样式，密度按代码编辑器排",
+      "best_for": "终端风文档站、CLI 工具 landing page、README/变更日志页、高密度内部工具界面",
+      "year": 2016
+    },
+    {
+      "id": "augmented-ui",
+      "name": "augmented-ui",
+      "category": "retro-futurism",
+      "tags": [
+        "cyberpunk-ui",
+        "scifi",
+        "hud",
+        "clip-path",
+        "single-file",
+        "monochrome",
+        "panel",
+        "decorative"
+      ],
+      "source": {
+        "type": "theme-css",
+        "repo": "https://github.com/propjockey/augmented-ui",
+        "author": "propjockey",
+        "license": "BSD-2-Clause"
+      },
+      "palette": [
+        "#000000",
+        "#ffffff",
+        "#808080"
+      ],
+      "tokens": "systems/augmented-ui/tokens.css",
+      "style_md": "systems/augmented-ui/STYLE.md",
+      "demo_url": "https://augmented-ui.com/",
+      "preview": "systems/augmented-ui/preview.png",
+      "one_liner": "赛博朋克切角面板的纯 CSS 方案 — --aug-* 变量驱动斜切角 + 外框 + 内嵌线（v2 共 150+ 属性）；边框跟随 currentColor、内嵌线半透灰，天生无色，霓虹自己给",
+      "best_for": "科幻游戏 UI、监控大屏与 HUD 面板、AI/安全类产品的科技感边角、切角卡片 demo",
+      "year": 2019
+    },
+    {
+      "id": "doodlecss",
+      "name": "DoodleCSS",
+      "category": "art",
+      "tags": [
+        "hand-drawn",
+        "sketch",
+        "wobbly",
+        "paper",
+        "comic",
+        "playful",
+        "css-only",
+        "single-file"
+      ],
+      "source": {
+        "type": "theme-css",
+        "repo": "https://github.com/chr15m/DoodleCSS",
+        "author": "chr15m",
+        "license": "MIT"
+      },
+      "palette": [
+        "#fdf7f1",
+        "#3c3c3c",
+        "#1c1c1c",
+        "#bbbbbb"
+      ],
+      "tokens": "systems/doodlecss/tokens.css",
+      "style_md": "systems/doodlecss/STYLE.md",
+      "demo_url": "https://chr15m.github.io/DoodleCSS",
+      "preview": "systems/doodlecss/preview.png",
+      "one_liner": "3.8KB 手绘风主题 — 边框全部换成 border-image 引用的手绘 SVG（框/按钮/分割线/引用块），暖米纸 #fdf7f1 + 墨 #3c3c3c + Short Stack 手写体",
+      "best_for": "手账/便签/儿童风页面、教学讲义、草稿感作品集、原型线与创意工具界面",
+      "year": 2021
     }
   ],
   "sources": [
@@ -4109,6 +4248,54 @@
       "description": "中文（繁/简/日）排版框架（2.5k⭐，v3.3.0）：常规化语义元素后叠加标点挤压、点号悬挂、注音 ruby、行间注、直排与章节计数，SASS API 可配置，零配色。",
       "url": "https://hanzipro.github.io/han.css/",
       "count": 1
+    },
+    {
+      "id": "typo-css",
+      "name": "typo.css",
+      "repo": "https://github.com/sofish/typo.css",
+      "author": "sofish",
+      "type": "typography-css",
+      "license": "MIT",
+      "description": "中文网页重设与排版：一套 reset + .typo 阅读排版，含宋/楷/仿宋印刷体、直排、注音 ruby 与原生标点挤压",
+      "url": "https://github.com/sofish/typo.css",
+      "count": 1,
+      "demo": "https://typo.built4.fun"
+    },
+    {
+      "id": "hackcss",
+      "name": "hackcss",
+      "repo": "https://github.com/egoist/hackcss",
+      "author": "egoist",
+      "type": "theme-css",
+      "license": "MIT",
+      "description": "黑底等宽 12px 的极客 CSS 框架：单一粉色强调、四套主题（hack/dark/standard/solarized-dark）、自带 grid 与 markdown 排版",
+      "url": "https://github.com/egoist/hackcss",
+      "count": 1,
+      "demo": "https://hackcss.egoist.dev"
+    },
+    {
+      "id": "augmented-ui",
+      "name": "augmented-ui",
+      "repo": "https://github.com/propjockey/augmented-ui",
+      "author": "propjockey",
+      "type": "theme-css",
+      "license": "MIT",
+      "description": "纯 CSS 的赛博朋克切角面板库：48 个 --aug-* 自定义属性控制斜切角、外框与内嵌描边，无色板（currentColor 驱动）",
+      "url": "https://github.com/propjockey/augmented-ui",
+      "count": 1,
+      "demo": "https://augmented-ui.com/"
+    },
+    {
+      "id": "doodlecss",
+      "name": "DoodleCSS",
+      "repo": "https://github.com/chr15m/DoodleCSS",
+      "author": "chr15m",
+      "type": "theme-css",
+      "license": "MIT",
+      "description": "手绘风 HTML/CSS 主题：全部边框由 border-image 引用的手绘 SVG 构成，暖米纸底 + Short Stack 手写体，单文件 3.8KB",
+      "url": "https://github.com/chr15m/DoodleCSS",
+      "count": 1,
+      "demo": "https://chr15m.github.io/DoodleCSS"
     }
   ]
 }

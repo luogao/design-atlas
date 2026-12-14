@@ -1,0 +1,36 @@
+/* typo.css — 中文网页重设与排版 Design Tokens
+   Curated 2026-12-14 · source: sofish/typo.css master `typo.css`（2026-06 版，逐条核对）
+   框架是纯排版层：正文墨色 + 一个青绿强调 + 荧光笔底，其余配色交给站点 */
+:root {
+  /* 字族：简/繁各一条回退链，:lang(zh-Hant) 时自动换到 hant 链 */
+  --typo-font-sans-hans: "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "Hiragino Sans GB", "WenQuanYi Micro Hei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --typo-font-sans-hant: "PingFang TC", "PingFang HK", "Noto Sans CJK TC", "Noto Sans CJK HK", "Noto Sans TC", "Source Han Sans TC", "Microsoft JhengHei UI", "Microsoft JhengHei", "Heiti TC", "LiHei Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --typo-font-sans: var(--typo-font-sans-hans);
+  --typo-font-serif-hans: "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", SimSun, STSong, "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
+  --typo-font-serif-hant: "Songti TC", "Noto Serif CJK TC", "Noto Serif TC", "Source Han Serif TC", PMingLiU, MingLiU, "LiSong Pro", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
+  --typo-font-serif: var(--typo-font-serif-hans);
+  --typo-font-kai: "Kaiti SC", "Kaiti TC", KaiTi, "楷体", STKaiti, "BiauKai", DFKai-SB, cursive;
+  --typo-font-fangsong: FangSong, "仿宋", STFangsong, serif;
+  --typo-font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, "Courier New", monospace;
+
+  /* 正文尺度 */
+  --typo-font-size: 1em;
+  --typo-font-weight: 400;
+  --typo-line-height: 1.75;      /* body font 简写里的 1.75 */
+  --typo-measure: 48em;          /* .typo-readable 的最大栏宽 */
+
+  /* 中文排版开关（现代浏览器原生能力，2026 版的关键升级） */
+  --typo-line-break: strict;                                        /* CJK 断行：不让标点开头 */
+  --typo-text-autospace: ideograph-alpha ideograph-numeric;          /* 中西文自动留白 */
+  --typo-text-spacing-trim: normal;                                  /* 全角标点挤压 */
+
+  /* 配色 */
+  --typo-color-text: #24292f;        /* 正文墨色 */
+  --typo-color-text-alt: #333333;    /* html 兜底色 */
+  --typo-color-bg: #ffffff;
+  --typo-color-accent: #1abc9c;      /* 引用块左边框 / 链接 / 强调 */
+  --typo-color-muted: #999999;
+  --typo-color-highlight: #fffdd1;   /* <mark> 荧光底 */
+  --typo-color-code-bg: #f8f8f8;
+  --typo-color-border: #dddddd;
+}

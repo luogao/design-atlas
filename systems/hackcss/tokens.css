@@ -1,0 +1,26 @@
+/* hackcss — Design Tokens
+   Curated 2026-12-14 · source: egoist/hackcss v0.8.1 `src/css/`（vars / reset / themes 逐条核对）
+   基础主题是黑底等宽 12px；standard 是唯一的浅色主题，solarized-dark 是第三方配色移植 */
+:root {
+  /* 字与尺度 —— 一切都按 12px 代码编辑器密度排 */
+  --hack-font-family: Menlo, Monaco, "Lucida Console", "Liberation Mono", "DejaVu Sans Mono", "Bitstream Vera Sans Mono", "Courier New", monospace, serif;
+  --hack-font-size: 12px;         /* html { font-size: 12px } */
+  --hack-font-weight: 100;        /* code 字重，等宽字体收紧观感 */
+  --hack-line-height: 1.5;
+
+  /* 默认（hack / 黑底） */
+  --hack-color-bg: #000000;
+  --hack-color-text: #cccccc;
+  --hack-color-accent: #ff2e88;   /* 唯一的强调色：链接 / ghost 按钮 */
+  --hack-color-border: #333333;
+  --hack-color-border-strong: #444444;
+  --hack-color-muted: #808080;
+
+  /* standard（浅色主题） */
+  --hack-standard-bg: #f0f0f0;
+  --hack-standard-text: #333333;
+  --hack-standard-rule: #e2e2e2;
+
+  /* solarized-dark 主题 */
+  --hack-solarized-bg: #073642;
+}

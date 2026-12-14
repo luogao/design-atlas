@@ -1,0 +1,19 @@
+/* DoodleCSS — Design Tokens
+   Curated 2026-12-14 · source: chr15m/DoodleCSS `doodle.css`（3.8KB，逐条核对）
+   全部"手绘"质感靠 border-image 引用内联 SVG 完成，没有阴影、没有圆角、没有渐变 */
+:root {
+  /* 纸与墨 */
+  --doodle-bg: #fdf7f1;          /* 暖米纸 */
+  --doodle-ink: #3c3c3c;         /* 正文墨色 */
+  --doodle-ink-strong: #1c1c1c;  /* 标题/强调 */
+  --doodle-rule: #bbbbbb;        /* 表格分隔线 */
+
+  /* 手绘线宽（border-image 的切片尺寸） */
+  --doodle-border-width: 10px;   /* 容器框：border.svg 10 10 10 10 */
+  --doodle-control-width: 3px;   /* 按钮/输入框：button.svg 3 3 3 3 */
+  --doodle-rule-width: 3px;      /* <hr>/表格：hr.svg 0 3 6 3 */
+
+  /* 字体 —— 需要站点自己引 Google Fonts */
+  --doodle-font-family: "Short Stack", cursive;
+  --doodle-radius: 3px;          /* 唯一的圆角：按钮 */
+}

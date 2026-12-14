@@ -1,0 +1,25 @@
+/* augmented-ui — Design Tokens
+   Curated 2026-12-14 · source: propjockey/augmented-ui v2.0.0 `augmented-ui.css`（--aug-* 默认值逐个核对）
+   框架故意"无色"：边框用 currentColor、内嵌线用半透灰，霓虹是站点给的，不是库给的 */
+:root {
+  /* 默认几何 */
+  --aug-b: 15px;                 /* 斜切边长（上/右/下/左统一） */
+  --aug-tl: 15px;                /* 四个角的斜切 */
+  --aug-tr: 15px;
+  --aug-br: 15px;
+  --aug-bl: 15px;
+  --aug-border-all: 4px;         /* 边框厚度 */
+  --aug-inlay-all: 3px;          /* 内嵌线厚度 */
+
+  /* 默认色 —— 只有两个"颜色"，且都不是固定色 */
+  --aug-border-bg: currentColor;          /* 边框跟随文字色 */
+  --aug-inlay-bg: rgba(128, 128, 128, 0.5); /* 内嵌线：半透灰 */
+
+  /* 可单独覆写的维度（v2 文档称 150+ 个 --aug-* 属性，这里列有默认值的 48 个里的常用项） */
+  --aug-t: 15px;  --aug-r: 15px;  --aug-b-only: 15px;  --aug-l: 15px;
+  --aug-inlay-opacity: 1;
+  --aug-border-opacity: 1;
+  --aug-extend: initial;
+  --aug-all-width: initial;
+  --aug-all-height: initial;
+}
