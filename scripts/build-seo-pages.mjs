@@ -16,8 +16,12 @@
  *   /seo/seo.css                      (shared stylesheet)
  *   /sitemap.xml, /robots.txt
  *
- * Generated paths are git-ignored; run `npm run build:seo` before deploy.
- * Umami analytics is injected ONLY when both UMAMI_SCRIPT_URL and
+ * The public homepage is /gallery/ (the root index.html is a redirect page), so
+ * sitemap, breadcrumbs, nav "home" links and JSON-LD isPartOf all point at
+ * https://design-atlas.com/gallery/.
+ *
+ * Generated paths are git-ignored; run `npm run build` before deploy.
+ * Umami analytics is injected ONLY when both UMAMI_SCRIPT_URL (https only) and
  * UMAMI_WEBSITE_ID environment variables are set.
  */
 
@@ -25,13 +29,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 
 const SITE = 'https://design-atlas.com';
+const HOME_PATH = '/gallery/';
 const AUTHOR_SITE = 'https://gaogao.dev';
 const STORE_URL = 'https://gaogao.dev/store';
 const GITHUB_REPO = 'https://github.com/luogao/design-atlas';
+// Deterministic fallback when manifest.json has no `updated` field.
+const FALLBACK_LASTMOD = '2026-01-01';
 
 const COMPARE_TARGET = 48; // deterministic target, kept inside the 40–60 band
 const MIN_COMPARE_PAGES = 40;
@@ -60,6 +68,60 @@ const esc = (value) =>
     '"': '&quot;',
     "'": '&#39;',
   }[ch]));
+
+// URL-scheme allowlist for every external/data URL that reaches HTML or JSON-LD.
+// Only absolute http(s) URLs are returned; javascript:, data:, file:, relative
+// strings and malformed input all collapse to ''.
+function safeHttpUrl(raw) {
+  const value = String(raw ?? '').trim();
+  if (!value) return '';
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+    return parsed.href;
+  } catch {
+    return '';
+  }
+}
+
+const AUTHOR_SITE_SAFE = safeHttpUrl(AUTHOR_SITE);
+const STORE_URL_SAFE = safeHttpUrl(STORE_URL);
+const GITHUB_REPO_SAFE = safeHttpUrl(GITHUB_REPO);
+
+// Code-unit (ASCII) ordering, independent of locale so builds are byte-stable
+// across machines/Node builds.
+function cmpStr(a, b) {
+  const sa = String(a ?? '');
+  const sb = String(b ?? '');
+  if (sa < sb) return -1;
+  if (sa > sb) return 1;
+  return 0;
+}
+
+// IDs / slugs that become directory names on disk must be strict lowercase
+// ASCII tokens: no dots, no slashes, no path traversal.
+function assertSafeSlug(value, label) {
+  const s = String(value ?? '');
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(s)) {
+    throw new Error(`Unsafe ${label}: ${JSON.stringify(s)}`);
+  }
+  return s;
+}
+
+function resolveInsideRoot(relPath, label) {
+  const full = path.resolve(ROOT, relPath);
+  const rel = path.relative(ROOT, full);
+  if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
+    throw new Error(`Path escapes repository root for ${label}: ${JSON.stringify(relPath)}`);
+  }
+  return full;
+}
+
+// "艺术风格" already ends with 风格 — avoid "艺术风格设计风格".
+function cnStyleLabel(cat) {
+  const cn = String(cat?.name_cn || cat?.name || '').trim();
+  return /风格$/.test(cn) ? cn : `${cn}风格`;
+}
 
 function stripMd(input) {
   return String(input ?? '')
@@ -139,7 +201,12 @@ function jsonLdScript(obj) {
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
 const rawSystems = manifest.systems || [];
 const rawCategories = manifest.categories || [];
+for (const c of rawCategories) assertSafeSlug(c.id, 'manifest category id');
 const categoryById = new Map(rawCategories.map((c) => [c.id, c]));
+const BUILD_LASTMOD =
+  typeof manifest.updated === 'string' && /^\d{4}-\d{2}-\d{2}/.test(manifest.updated)
+    ? manifest.updated
+    : FALLBACK_LASTMOD;
 
 // 9 mood dimensions (from manifest.tag_dimensions.mood with a stable fallback).
 const MOOD_DEFS = [
@@ -586,13 +653,14 @@ function collectColors(sys, style, vars) {
 }
 
 const systems = rawSystems.map((sys, index) => {
-  const mdRel = sys.style_md || `systems/${sys.id}/STYLE.md`;
-  const tokensRel = sys.tokens || `systems/${sys.id}/tokens.css`;
-  const previewRel = sys.preview || `systems/${sys.id}/preview.png`;
+  const safeId = assertSafeSlug(sys.id, 'system id');
+  const mdRel = sys.style_md || `systems/${safeId}/STYLE.md`;
+  const tokensRel = sys.tokens || `systems/${safeId}/tokens.css`;
+  const previewRel = sys.preview || `systems/${safeId}/preview.png`;
 
-  const mdAbs = path.join(ROOT, mdRel);
-  const tokensAbs = path.join(ROOT, tokensRel);
-  const previewAbs = path.join(ROOT, previewRel);
+  const mdAbs = resolveInsideRoot(mdRel, `style_md for ${safeId}`);
+  const tokensAbs = resolveInsideRoot(tokensRel, `tokens for ${safeId}`);
+  const previewAbs = resolveInsideRoot(previewRel, `preview for ${safeId}`);
 
   const md = fs.existsSync(mdAbs) ? fs.readFileSync(mdAbs, 'utf8') : '';
   const tokensRaw = fs.existsSync(tokensAbs) ? fs.readFileSync(tokensAbs, 'utf8').trim() : '';
@@ -638,6 +706,7 @@ const systems = rawSystems.map((sys, index) => {
     name_cn: sys.category || '其他',
     description: '',
   };
+  assertSafeSlug(category.id, `category id for ${safeId}`);
 
   // Fallback Do / Don't for auto-generated STYLE.md files without the section.
   let doList = style.doList;
@@ -663,13 +732,15 @@ const systems = rawSystems.map((sys, index) => {
 
   const suitable = style.suitable || sys.best_for || '';
   const notSuitable = style.notSuitable || '';
-  const repo = sys.source?.repo || '';
+  // External links are scheme-filtered once here, so every HTML/JSON-LD
+  // consumer only ever sees http(s) URLs (or an empty string).
+  const repo = safeHttpUrl(sys.source?.repo);
   const license = sys.source?.license || '';
   const author = sys.source?.author || '';
   const previewUrl = relUrl(previewRel);
 
   const base = {
-    id: sys.id,
+    id: safeId,
     index,
     sys,
     name: sys.name || style.title || sys.id,
@@ -702,8 +773,8 @@ const systems = rawSystems.map((sys, index) => {
     previewExists,
     mdRel: posixPath(mdRel),
     tokensRel: posixPath(tokensRel),
-    demoUrl: sys.demo_url || '',
-    styleUrl: `/styles/${sys.id}/`,
+    demoUrl: safeHttpUrl(sys.demo_url),
+    styleUrl: `/styles/${safeId}/`,
     categoryUrl: `/categories/${category.id}/`,
   };
   base.value = richnessScore(base);
@@ -774,7 +845,7 @@ for (const mood of moods) {
       (a, b) =>
         b.score - a.score ||
         b.s.value - a.s.value ||
-        a.s.id.localeCompare(b.s.id),
+        cmpStr(a.s.id, b.s.id),
     );
   let picked = scored.filter((x) => x.score >= 5).slice(0, 18);
   if (picked.length < 4) picked = scored.slice(0, 8);
@@ -794,7 +865,7 @@ function selectComparePairs() {
     const catSystems = systemsByCategory.get(cat.id) || [];
     if (catSystems.length < 2) continue;
     const ranked = [...catSystems].sort(
-      (a, b) => b.value - a.value || a.id.localeCompare(b.id),
+      (a, b) => b.value - a.value || cmpStr(a.id, b.id),
     );
     const top = ranked.slice(0, Math.min(8, ranked.length));
     const list = [];
@@ -802,7 +873,7 @@ function selectComparePairs() {
       for (let j = i + 1; j < top.length; j += 1) {
         const left = top[i];
         const right = top[j];
-        const [a, b] = left.id.localeCompare(right.id) < 0 ? [left, right] : [right, left];
+        const [a, b] = cmpStr(left.id, right.id) < 0 ? [left, right] : [right, left];
         if (a.id === b.id) continue;
         const overlap = jaccard(a.tagSet, b.tagSet);
         const score = a.value + b.value - (i + j) * 4 + overlap * 12;
@@ -818,8 +889,8 @@ function selectComparePairs() {
     list.sort(
       (p, q) =>
         q.score - p.score ||
-        p.a.id.localeCompare(q.a.id) ||
-        p.b.id.localeCompare(q.b.id),
+        cmpStr(p.a.id, q.a.id) ||
+        cmpStr(p.b.id, q.b.id),
     );
     candidatesByCat.set(cat.id, list);
   }
@@ -903,8 +974,8 @@ function selectComparePairs() {
         (p, q) =>
           q.score - p.score ||
           catOrder.indexOf(p.catId) - catOrder.indexOf(q.catId) ||
-          p.a.id.localeCompare(q.a.id) ||
-          p.b.id.localeCompare(q.b.id),
+          cmpStr(p.a.id, q.a.id) ||
+          cmpStr(p.b.id, q.b.id),
       );
     for (const c of rest) {
       if (picked.length >= target) break;
@@ -916,7 +987,7 @@ function selectComparePairs() {
     (p, q) =>
       catOrder.indexOf(p.catId) - catOrder.indexOf(q.catId) ||
       q.score - p.score ||
-      p.a.id.localeCompare(q.a.id),
+      cmpStr(p.a.id, q.a.id),
   );
 
   return picked.map((p) => ({ ...p, slug: `${p.a.id}-vs-${p.b.id}` }));
@@ -947,7 +1018,7 @@ function relatedStyles(system, limit = 4) {
       (p, q) =>
         q.overlap - p.overlap ||
         q.value - p.value ||
-        p.x.id.localeCompare(q.x.id),
+        cmpStr(p.x.id, q.x.id),
     );
   const picked = sameCategory.slice(0, limit).map((r) => r.x);
   if (picked.length < limit) {
@@ -959,7 +1030,7 @@ function relatedStyles(system, limit = 4) {
         (p, q) =>
           q.overlap - p.overlap ||
           q.value - p.value ||
-          p.x.id.localeCompare(q.x.id),
+          cmpStr(p.x.id, q.x.id),
       );
     for (const r of rest) {
       if (picked.length >= limit) break;
@@ -1076,7 +1147,7 @@ const AGENTS = [
     preferredMoods: ['minimal', 'futuristic', 'bold', 'playful'],
     steps: [
       '在项目根目录运行下面这行命令，把仓库克隆到 ~/.design-atlas 并链接 Skill（同时兼容 Claude Code / Codex / Cursor）。',
-      '选一个 `systems/{id}/tokens.css`，用 `@import` 引入你的 `app.css`，或在 Tailwind v4 的 `@theme` 中引用它定义的变量。',
+      '选一个 `systems/{id}/tokens.css`，从 clone 目录复制到项目内（`mkdir -p design-atlas && cp ~/.design-atlas/systems/{id}/tokens.css design-atlas/tokens.css`），再用 `@import` 引入你的 `app.css`，或在 Tailwind v4 的 `@theme` 中引用它定义的变量。',
       '让 AI 先读对应 `STYLE.md` 的 Do / Don’t，再选一个 {style} 风格把类名收敛到 token。',
     ],
   },
@@ -1094,7 +1165,7 @@ function curatedStylesForAgent(agent, limit = 8) {
       }
       return { s, score: s.value + moodBoost * 2.5 };
     })
-    .sort((p, q) => q.score - p.score || p.s.id.localeCompare(q.s.id));
+    .sort((p, q) => q.score - p.score || cmpStr(p.s.id, q.s.id));
 
   // Keep category variety: max 2 per category, fall back to filling afterwards.
   const picked = [];
@@ -1123,11 +1194,37 @@ function curatedStylesForAgent(agent, limit = 8) {
 // Shared layout & CSS
 // ---------------------------------------------------------------------------
 
-function analyticsTags() {
+let umamiCache;
+function umamiConfig() {
+  if (umamiCache !== undefined) return umamiCache;
   const src = (process.env.UMAMI_SCRIPT_URL || '').trim();
   const id = (process.env.UMAMI_WEBSITE_ID || '').trim();
-  if (!src || !id) return '';
-  return `\n<script defer src="${esc(src)}" data-website-id="${esc(id)}"></script>`;
+  if (!src || !id) {
+    umamiCache = null;
+    return umamiCache;
+  }
+  // Only absolute https script URLs are allowed for analytics injection.
+  let parsed;
+  try {
+    parsed = new URL(src);
+  } catch {
+    console.warn(`Ignoring invalid UMAMI_SCRIPT_URL: ${JSON.stringify(src)}`);
+    umamiCache = null;
+    return umamiCache;
+  }
+  if (parsed.protocol !== 'https:') {
+    console.warn(`Ignoring non-https UMAMI_SCRIPT_URL: ${JSON.stringify(src)}`);
+    umamiCache = null;
+    return umamiCache;
+  }
+  umamiCache = { src: parsed.href, id };
+  return umamiCache;
+}
+
+function analyticsTags() {
+  const cfg = umamiConfig();
+  if (!cfg) return '';
+  return `\n<script defer src="${esc(cfg.src)}" data-website-id="${esc(cfg.id)}"></script>`;
 }
 
 function navHtml() {
@@ -1135,13 +1232,14 @@ function navHtml() {
     const label = a.id === 'claude-code' ? 'Claude Code' : a.id === 'codex' ? 'Codex' : a.id === 'cursor' ? 'Cursor' : 'Tailwind';
     return `<a href="/for/${a.id}/">${label}</a>`;
   }).join('');
+  const author = AUTHOR_SITE_SAFE;
   return `<header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="/">Design Atlas</a>
+    <a class="brand" href="${HOME_PATH}">Design Atlas</a>
     <nav class="site-nav" aria-label="主导航">
-      <a href="/gallery/">画廊</a>
+      <a href="${HOME_PATH}">画廊</a>
       ${agents}
-      <a href="${AUTHOR_SITE}" rel="noopener" class="nav-out">gaogao.dev ↗</a>
+      <a href="${esc(author)}" rel="noopener" class="nav-out">gaogao.dev ↗</a>
     </nav>
   </div>
 </header>`;
@@ -1157,12 +1255,15 @@ function footerHtml() {
   const forLinks = AGENTS.map(
     (a) => `<li><a href="/for/${a.id}/">${esc(a.name)}</a></li>`,
   ).join('');
+  const author = AUTHOR_SITE_SAFE;
+  const store = STORE_URL_SAFE;
+  const repo = GITHUB_REPO_SAFE;
   return `<footer class="site-footer">
   <div class="footer-grid">
     <div>
       <p class="footer-brand">Design Atlas</p>
       <p class="footer-note">收录 ${systems.length} 个可复用的 CSS 设计风格系统，让人类和 AI Agent 都能找到“好看”的具体做法。</p>
-      <p class="footer-note">作者主页：<a href="${AUTHOR_SITE}" rel="noopener">gaogao.dev</a></p>
+      <p class="footer-note">作者主页：<a href="${esc(author)}" rel="noopener">gaogao.dev</a></p>
     </div>
     <div>
       <h2 class="footer-title">按分类</h2>
@@ -1174,10 +1275,10 @@ function footerHtml() {
     </div>
     <div>
       <h2 class="footer-title">AI 工具与延伸</h2>
-      <ul class="footer-links">${forLinks}<li><a href="${STORE_URL}" rel="noopener">Pro 套件 ↗</a></li><li><a href="${GITHUB_REPO}" rel="noopener">GitHub ↗</a></li></ul>
+      <ul class="footer-links">${forLinks}<li><a href="${esc(store)}" rel="noopener">Pro 套件 ↗</a></li><li><a href="${esc(repo)}" rel="noopener">GitHub ↗</a></li></ul>
     </div>
   </div>
-  <p class="footer-bottom">© Design Atlas · 设计系统版权归各原作者所有，遵循各自许可证 · <a href="${AUTHOR_SITE}" rel="noopener">gaogao.dev</a> · <a href="${GITHUB_REPO}" rel="noopener">GitHub</a></p>
+  <p class="footer-bottom">© Design Atlas · 设计系统版权归各原作者所有，遵循各自许可证 · <a href="${esc(author)}" rel="noopener">gaogao.dev</a> · <a href="${esc(repo)}" rel="noopener">GitHub</a></p>
 </footer>`;
 }
 
@@ -1220,7 +1321,8 @@ function layout({
   extraHead = '',
 }) {
   const canonical = absUrl(canonicalPath);
-  const image = ogImage.startsWith('http') ? ogImage : absUrl(ogImage);
+  const safeImage = ogImage.startsWith('http') ? safeHttpUrl(ogImage) : safeHttpUrl(absUrl(ogImage));
+  const image = safeImage || absUrl('/gallery/apple-touch-icon.png');
   const ld = jsonLd.map(jsonLdScript).join('\n');
   return `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -1485,15 +1587,21 @@ function tokenDisplayRows(system, limit = 12) {
 const pages = [];
 
 function writePage(type, relPath, html) {
-  const full = path.join(ROOT, relPath);
+  const normalized = posixPath(relPath);
+  if (!normalized || normalized.startsWith('/') || normalized.includes('..')) {
+    throw new Error(`Unsafe output path: ${JSON.stringify(relPath)}`);
+  }
+  const segments = normalized.split('/');
+  for (const seg of segments.slice(0, -1)) assertSafeSlug(seg, `output path segment in ${normalized}`);
+  const full = resolveInsideRoot(normalized, `output ${normalized}`);
   fs.mkdirSync(path.dirname(full), { recursive: true });
   fs.writeFileSync(full, html);
-  const dir = posixPath(path.posix.dirname(posixPath(relPath)));
+  const dir = posixPath(path.posix.dirname(normalized));
   pages.push({
     type,
-    relPath: posixPath(relPath),
+    relPath: normalized,
     urlPath: `/${dir}/`,
-    lastmod: manifest.updated || '',
+    lastmod: BUILD_LASTMOD,
   });
 }
 
@@ -1513,7 +1621,7 @@ function renderStylePage(system) {
   const faqItems = [
     {
       q: `${system.name} 是什么风格？`,
-      a: `${system.name} 是 Design Atlas 收录的 ${cat.name_cn}（${cat.name}）设计风格。${system.oneLiner}`,
+      a: `${system.name} 是 Design Atlas 收录的 ${cnStyleLabel(cat)}（${cat.name}）设计系统。${system.oneLiner}`,
     },
     {
       q: `${system.name} 适合用在什么场景？`,
@@ -1545,7 +1653,7 @@ function renderStylePage(system) {
         .map((v) => ({ name: v.name, value: v.value, note: '' }));
 
   const body = `<nav class="breadcrumb" aria-label="面包屑">
-  <a href="/">首页</a><span>/</span><a href="${esc(system.categoryUrl)}">${esc(cat.name_cn)}</a><span>/</span><span>${esc(system.name)}</span>
+  <a href="${HOME_PATH}">首页</a><span>/</span><a href="${esc(system.categoryUrl)}">${esc(cat.name_cn)}</a><span>/</span><span>${esc(system.name)}</span>
 </nav>
 <header class="hero">
   <div class="hero-text">
@@ -1646,7 +1754,7 @@ function renderStylePage(system) {
 <section>
   <h2>同类相关风格</h2>
   <div class="card-grid">${related.map(cardHtml).join('\n')}</div>
-  <p style="margin-top:16px"><a href="${esc(system.categoryUrl)}">查看全部 ${esc(cat.name_cn)} 风格 →</a></p>
+  <p style="margin-top:16px"><a href="${esc(system.categoryUrl)}">查看全部 ${esc(cnStyleLabel(cat))} →</a></p>
 </section>
 
 <aside class="pro-cta">
@@ -1654,7 +1762,7 @@ function renderStylePage(system) {
     <h2>Design Atlas Pro 套件</h2>
     <p>更多完整主题包、组件示例与持续更新的设计系统合集。</p>
   </div>
-  <a class="btn primary" href="${STORE_URL}" rel="noopener">查看 Pro 套件 ↗</a>
+  <a class="btn primary" href="${STORE_URL_SAFE}" rel="noopener">查看 Pro 套件 ↗</a>
 </aside>`;
 
   const jsonLd = [
@@ -1665,7 +1773,7 @@ function renderStylePage(system) {
       description: system.oneLiner,
       url: absUrl(system.styleUrl),
       image: absUrl(system.previewUrl),
-      codeRepository: system.repo || GITHUB_REPO,
+      codeRepository: system.repo || GITHUB_REPO_SAFE,
       programmingLanguage: 'CSS',
       genre: cat.name,
       keywords: (system.allTags.length ? system.allTags : system.tags).join(', '),
@@ -1678,7 +1786,7 @@ function renderStylePage(system) {
       isPartOf: {
         '@type': 'WebSite',
         name: 'Design Atlas',
-        url: absUrl('/'),
+        url: absUrl(HOME_PATH),
       },
     },
     {
@@ -1694,7 +1802,7 @@ function renderStylePage(system) {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: '首页', item: absUrl('/') },
+        { '@type': 'ListItem', position: 1, name: '首页', item: absUrl(HOME_PATH) },
         { '@type': 'ListItem', position: 2, name: cat.name_cn, item: absUrl(system.categoryUrl) },
         { '@type': 'ListItem', position: 3, name: system.name, item: absUrl(system.styleUrl) },
       ],
@@ -1702,7 +1810,7 @@ function renderStylePage(system) {
   ];
 
   return layout({
-    title: `${system.name} — ${cat.name_cn}设计风格与 CSS Tokens | Design Atlas`,
+    title: `${system.name} — ${cnStyleLabel(cat)}与 CSS Tokens | Design Atlas`,
     description: truncate(
       `${system.name}：${system.oneLiner} 含 ${colors.length} 色配色板、${system.vars.length} 个 CSS 变量、Do/Don't 指南与 Claude Code / Codex / Cursor 一行安装命令。`,
       160,
@@ -1720,7 +1828,7 @@ function renderStylePage(system) {
 
 function renderCategoryPage(cat) {
   const list = [...(systemsByCategory.get(cat.id) || [])].sort(
-    (a, b) => b.value - a.value || a.id.localeCompare(b.id),
+    (a, b) => b.value - a.value || cmpStr(a.id, b.id),
   );
   const recommended = list.slice(0, 3);
   const compares = relatedComparesForCategory(cat.id, 8);
@@ -1732,7 +1840,7 @@ function renderCategoryPage(cat) {
     }
   }
   const topMoods = [...catMoodCounts.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .sort((a, b) => b[1] - a[1] || cmpStr(a[0], b[0]))
     .slice(0, 6)
     .map(([moodId, count]) => ({ mood: moods.find((m) => m.id === moodId), count }))
     .filter((x) => x.mood);
@@ -1764,13 +1872,13 @@ function renderCategoryPage(cat) {
     .join('');
 
   const body = `<nav class="breadcrumb" aria-label="面包屑">
-  <a href="/">首页</a><span>/</span><span>分类</span><span>/</span><span>${esc(cat.name_cn)}</span>
+  <a href="${HOME_PATH}">首页</a><span>/</span><span>分类</span><span>/</span><span>${esc(cat.name_cn)}</span>
 </nav>
 <header class="hero">
   <div class="hero-text">
     <p class="eyebrow">Category · ${list.length} 个设计系统</p>
-    <h1>${esc(cat.name_cn)}设计风格（${esc(cat.name)}）</h1>
-    <p class="lede">${esc(cat.description || `${cat.name_cn}风格合集`)}</p>
+    <h1>${esc(cnStyleLabel(cat))}（${esc(cat.name)}）</h1>
+    <p class="lede">${esc(cat.description || `${cnStyleLabel(cat)}合集`)}</p>
     <div class="actions">
       <a class="btn primary" href="/gallery/">在画廊中浏览 ↗</a>
       <a class="btn" href="/for/claude-code/">装进 AI 工具</a>
@@ -1787,7 +1895,7 @@ function renderCategoryPage(cat) {
 </section>
 
 <section>
-  <h2>${esc(cat.name_cn)}风格对比表</h2>
+  <h2>${esc(cnStyleLabel(cat))}对比表</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>风格</th><th>年份</th><th>一句话</th><th>主色板</th><th>字体线索</th><th>适用场景</th></tr></thead>
     <tbody>${rows}</tbody>
@@ -1795,7 +1903,7 @@ function renderCategoryPage(cat) {
 </section>
 
 <section>
-  <h2>全部 ${list.length} 个${esc(cat.name_cn)}风格</h2>
+  <h2>全部 ${list.length} 个${esc(cnStyleLabel(cat))}</h2>
   <div class="card-grid">
     ${list.map(cardHtml).join('\n')}
   </div>
@@ -1823,18 +1931,18 @@ ${compares.length ? `<section>
     <h2>需要完整主题包？</h2>
     <p>Design Atlas Pro 套件提供更多主题、组件示例与持续更新。</p>
   </div>
-  <a class="btn primary" href="${STORE_URL}" rel="noopener">查看 Pro 套件 ↗</a>
+  <a class="btn primary" href="${STORE_URL_SAFE}" rel="noopener">查看 Pro 套件 ↗</a>
 </aside>`;
 
   const jsonLd = [
     {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
-      name: `${cat.name_cn}设计风格合集（${cat.name}）`,
+      name: `${cnStyleLabel(cat)}合集（${cat.name}）`,
       description: cat.description,
       url: absUrl(`/categories/${cat.id}/`),
       image: absUrl(firstPreview),
-      isPartOf: { '@type': 'WebSite', name: 'Design Atlas', url: absUrl('/') },
+      isPartOf: { '@type': 'WebSite', name: 'Design Atlas', url: absUrl(HOME_PATH) },
       mainEntity: {
         '@type': 'ItemList',
         numberOfItems: list.length,
@@ -1850,14 +1958,14 @@ ${compares.length ? `<section>
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: '首页', item: absUrl('/') },
+        { '@type': 'ListItem', position: 1, name: '首页', item: absUrl(HOME_PATH) },
         { '@type': 'ListItem', position: 2, name: cat.name_cn, item: absUrl(`/categories/${cat.id}/`) },
       ],
     },
   ];
 
   return layout({
-    title: `${cat.name_cn}设计风格合集（${cat.name}）— ${list.length} 个 CSS 设计系统 | Design Atlas`,
+    title: `${cnStyleLabel(cat)}合集（${cat.name}）— ${list.length} 个 CSS 设计系统 | Design Atlas`,
     description: truncate(
       `${cat.description || cat.name_cn} 共收录 ${list.length} 个设计系统，提供对比表、配色板、字体线索与选型建议，可 1 行命令接入 Claude Code / Codex / Cursor。`,
       160,
@@ -1914,7 +2022,7 @@ function renderMoodPage(mood) {
     .join('');
 
   const body = `<nav class="breadcrumb" aria-label="面包屑">
-  <a href="/">首页</a><span>/</span><span>情绪</span><span>/</span><span>${esc(mood.name_cn)}</span>
+  <a href="${HOME_PATH}">首页</a><span>/</span><span>情绪</span><span>/</span><span>${esc(mood.name_cn)}</span>
 </nav>
 <header class="hero">
   <div class="hero-text">
@@ -1968,7 +2076,7 @@ function renderMoodPage(mood) {
     <h2>Design Atlas Pro 套件</h2>
     <p>更多完整主题包与持续更新的风格合集。</p>
   </div>
-  <a class="btn primary" href="${STORE_URL}" rel="noopener">查看 Pro 套件 ↗</a>
+  <a class="btn primary" href="${STORE_URL_SAFE}" rel="noopener">查看 Pro 套件 ↗</a>
 </aside>`;
 
   const jsonLd = [
@@ -1979,7 +2087,7 @@ function renderMoodPage(mood) {
       description: mood.description,
       url: absUrl(`/moods/${mood.id}/`),
       image: absUrl(firstPreview),
-      isPartOf: { '@type': 'WebSite', name: 'Design Atlas', url: absUrl('/') },
+      isPartOf: { '@type': 'WebSite', name: 'Design Atlas', url: absUrl(HOME_PATH) },
       mainEntity: {
         '@type': 'ItemList',
         numberOfItems: list.length,
@@ -1995,7 +2103,7 @@ function renderMoodPage(mood) {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: '首页', item: absUrl('/') },
+        { '@type': 'ListItem', position: 1, name: '首页', item: absUrl(HOME_PATH) },
         { '@type': 'ListItem', position: 2, name: mood.name_cn, item: absUrl(`/moods/${mood.id}/`) },
       ],
     },
@@ -2097,17 +2205,17 @@ function renderComparePage(pair) {
   const related = relatedStyles(a, 4).filter((x) => x.id !== b.id).slice(0, 3);
 
   const body = `<nav class="breadcrumb" aria-label="面包屑">
-  <a href="/">首页</a><span>/</span><a href="${esc(`/categories/${catId}/`)}">${esc(cat.name_cn)}</a><span>/</span><span>${esc(a.name)} vs ${esc(b.name)}</span>
+  <a href="${HOME_PATH}">首页</a><span>/</span><a href="${esc(`/categories/${catId}/`)}">${esc(cat.name_cn)}</a><span>/</span><span>${esc(a.name)} vs ${esc(b.name)}</span>
 </nav>
 <header class="hero">
   <div class="hero-text">
     <p class="eyebrow">Compare · ${esc(cat.name_cn)}</p>
     <h1>${esc(a.name)} vs ${esc(b.name)}</h1>
-    <p class="lede">同为${esc(cat.name_cn)}风格，它们在配色、字体、视觉特征与适用场景上怎么选？下面按两份 STYLE.md 与 tokens.css 自动并排对比。</p>
+    <p class="lede">同为${esc(cnStyleLabel(cat))}，它们在配色、字体、视觉特征与适用场景上怎么选？下面按两份 STYLE.md 与 tokens.css 自动并排对比。</p>
     <div class="actions">
       <a class="btn primary" href="${esc(a.styleUrl)}">查看 ${esc(a.name)}</a>
       <a class="btn" href="${esc(b.styleUrl)}">查看 ${esc(b.name)}</a>
-      <a class="btn" href="${esc(`/categories/${catId}/`)}">全部${esc(cat.name_cn)}风格</a>
+      <a class="btn" href="${esc(`/categories/${catId}/`)}">全部${esc(cnStyleLabel(cat))}</a>
     </div>
   </div>
   <div class="two-col">
@@ -2190,7 +2298,7 @@ ${relatedPairs.length ? `<section>
     <h2>Design Atlas Pro 套件</h2>
     <p>更多完整主题包与设计系统合集，助你快速定下视觉方向。</p>
   </div>
-  <a class="btn primary" href="${STORE_URL}" rel="noopener">查看 Pro 套件 ↗</a>
+  <a class="btn primary" href="${STORE_URL_SAFE}" rel="noopener">查看 Pro 套件 ↗</a>
 </aside>`;
 
   const jsonLd = [
@@ -2201,7 +2309,7 @@ ${relatedPairs.length ? `<section>
       description: `${a.name} 与 ${b.name} 的配色、字体、视觉特征与适用场景对比。`,
       url: absUrl(`/compare/${slug}/`),
       image: absUrl(a.previewExists ? a.previewUrl : b.previewUrl),
-      isPartOf: { '@type': 'WebSite', name: 'Design Atlas', url: absUrl('/') },
+      isPartOf: { '@type': 'WebSite', name: 'Design Atlas', url: absUrl(HOME_PATH) },
       mainEntity: {
         '@type': 'ItemList',
         numberOfItems: 2,
@@ -2215,7 +2323,7 @@ ${relatedPairs.length ? `<section>
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: '首页', item: absUrl('/') },
+        { '@type': 'ListItem', position: 1, name: '首页', item: absUrl(HOME_PATH) },
         { '@type': 'ListItem', position: 2, name: cat.name_cn, item: absUrl(`/categories/${catId}/`) },
         { '@type': 'ListItem', position: 3, name: `${a.name} vs ${b.name}`, item: absUrl(`/compare/${slug}/`) },
       ],
@@ -2223,9 +2331,9 @@ ${relatedPairs.length ? `<section>
   ];
 
   return layout({
-    title: `${a.name} vs ${b.name} — ${cat.name_cn}风格对比与选型建议 | Design Atlas`,
+    title: `${a.name} vs ${b.name} — ${cnStyleLabel(cat)}对比与选型建议 | Design Atlas`,
     description: truncate(
-      `${a.name} 与 ${b.name} 同属${cat.name_cn}：对比配色、字体、视觉特征、Do/Don't 与适用场景，帮你快速决定用哪一个。`,
+      `${a.name} 与 ${b.name} 同属${cnStyleLabel(cat)}：对比配色、字体、视觉特征、Do/Don't 与适用场景，帮你快速决定用哪一个。`,
       160,
     ),
     canonicalPath: `/compare/${slug}/`,
@@ -2251,8 +2359,11 @@ function renderAgentPage(agent) {
         extra = `<div class="code-block" style="margin-top:10px"><button class="copy-btn" type="button" data-copy="install-${agent.id}">复制命令</button><pre><code id="install-${agent.id}">${esc(INSTALL_CMDS[agent.id])}</code></pre></div>`;
       }
       if (agent.id === 'tailwind' && i === 1) {
-        extra = `<div class="code-block" style="margin-top:10px"><button class="copy-btn" type="button" data-copy="tw-import">复制示例</button><pre><code id="tw-import">@import "tailwindcss";
-@import "./design-atlas/systems/${sampleStyle ? sampleStyle.id : 'rds-01-mac-system-7'}/tokens.css";
+        const sampleId = esc(sampleStyle ? sampleStyle.id : 'rds-01-mac-system-7');
+        extra = `<div class="code-block" style="margin-top:10px"><button class="copy-btn" type="button" data-copy="tw-import">复制示例</button><pre><code id="tw-import">/* 先复制安装好的 tokens；仓库由第 1 步克隆到 ~/.design-atlas */
+/* mkdir -p design-atlas && cp ~/.design-atlas/systems/${sampleId}/tokens.css design-atlas/tokens.css */
+@import "tailwindcss";
+@import "./design-atlas/tokens.css";
 
 @theme {
   /* 将 tokens.css 中的变量映射为 Tailwind 主题变量 */
@@ -2290,7 +2401,7 @@ function renderAgentPage(agent) {
     .join('\n');
 
   const body = `<nav class="breadcrumb" aria-label="面包屑">
-  <a href="/">首页</a><span>/</span><span>AI 工具</span><span>/</span><span>${esc(agent.name)}</span>
+  <a href="${HOME_PATH}">首页</a><span>/</span><span>AI 工具</span><span>/</span><span>${esc(agent.name)}</span>
 </nav>
 <header class="hero">
   <div class="hero-text">
@@ -2301,7 +2412,7 @@ function renderAgentPage(agent) {
     <div class="actions">
       <a class="btn primary" href="#install">3 步安装</a>
       <a class="btn" href="/gallery/">浏览画廊 ↗</a>
-      <a class="btn" href="${STORE_URL}" rel="noopener">Pro 套件 ↗</a>
+      <a class="btn" href="${STORE_URL_SAFE}" rel="noopener">Pro 套件 ↗</a>
     </div>
   </div>
   ${sampleStyle?.previewExists ? `<figure class="preview"><img src="${esc(sampleStyle.previewUrl)}" alt="${esc(sampleStyle.name)} 预览" width="800" height="500" loading="eager"><figcaption>精选风格示例：${esc(sampleStyle.name)}</figcaption></figure>` : ''}
@@ -2351,7 +2462,7 @@ function renderAgentPage(agent) {
     <h2>Design Atlas Pro 套件</h2>
     <p>需要更完整的主题包、组件示例和持续更新？Pro 套件入口已预留。</p>
   </div>
-  <a class="btn primary" href="${STORE_URL}" rel="noopener">前往 gaogao.dev/store ↗</a>
+  <a class="btn primary" href="${STORE_URL_SAFE}" rel="noopener">前往 gaogao.dev/store ↗</a>
 </aside>`;
 
   const jsonLd = [
@@ -2362,7 +2473,7 @@ function renderAgentPage(agent) {
       description: `${agent.lede} 3 步安装 Design Atlas Skill，精选 ${curated.length} 个设计风格入口。`,
       url: absUrl(`/for/${agent.id}/`),
       image: absUrl(sampleStyle?.previewUrl || '/gallery/apple-touch-icon.png'),
-      isPartOf: { '@type': 'WebSite', name: 'Design Atlas', url: absUrl('/') },
+      isPartOf: { '@type': 'WebSite', name: 'Design Atlas', url: absUrl(HOME_PATH) },
     },
     {
       '@context': 'https://schema.org',
@@ -2445,49 +2556,46 @@ function main() {
   }
 
   // Shared stylesheet
-  fs.mkdirSync(path.join(ROOT, 'seo'), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, 'seo', 'seo.css'), SEO_CSS);
+  fs.mkdirSync(resolveInsideRoot('seo', 'seo output dir'), { recursive: true });
+  fs.writeFileSync(resolveInsideRoot('seo/seo.css', 'seo stylesheet'), SEO_CSS);
 
   // 1. Style pages
   for (const system of systems) {
     const html = renderStylePage(system);
     if (html.includes('__EMPTY__')) throw new Error(`Unexpected placeholder in ${system.id}`);
-    writePage('style', `styles/${system.id}/index.html`, html);
+    writePage('style', `styles/${assertSafeSlug(system.id, 'system id')}/index.html`, html);
   }
 
   // 2. Category pages
   for (const cat of rawCategories) {
-    writePage('category', `categories/${cat.id}/index.html`, renderCategoryPage(cat));
+    writePage('category', `categories/${assertSafeSlug(cat.id, 'category id')}/index.html`, renderCategoryPage(cat));
   }
 
   // 3. Mood pages
   for (const mood of moods) {
-    writePage('mood', `moods/${mood.id}/index.html`, renderMoodPage(mood));
+    writePage('mood', `moods/${assertSafeSlug(mood.id, 'mood id')}/index.html`, renderMoodPage(mood));
   }
 
   // 4. Compare pages
   for (const pair of comparePairs) {
-    writePage('compare', `compare/${pair.slug}/index.html`, renderComparePage(pair));
+    writePage('compare', `compare/${assertSafeSlug(pair.slug, 'compare slug')}/index.html`, renderComparePage(pair));
   }
 
   // 5. For-agent pages
   for (const agent of AGENTS) {
-    writePage('for', `for/${agent.id}/index.html`, renderAgentPage(agent));
+    writePage('for', `for/${assertSafeSlug(agent.id, 'agent id')}/index.html`, renderAgentPage(agent));
   }
 
-  // 6. sitemap.xml (home + every generated page)
-  const lastmod = manifest.updated || new Date().toISOString().slice(0, 10);
-  const sitemapEntries = [{ loc: `${SITE}/`, lastmod }, ...pages.map((p) => ({ loc: absUrl(p.urlPath), lastmod: p.lastmod || lastmod }))];
-  fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), renderSitemap(sitemapEntries));
+  // 6. sitemap.xml (public homepage /gallery/ + every generated page)
+  const lastmod = BUILD_LASTMOD;
+  const sitemapEntries = [{ loc: `${SITE}${HOME_PATH}`, lastmod }, ...pages.map((p) => ({ loc: absUrl(p.urlPath), lastmod: p.lastmod || lastmod }))];
+  fs.writeFileSync(resolveInsideRoot('sitemap.xml', 'sitemap'), renderSitemap(sitemapEntries));
 
   // 7. robots.txt
-  fs.writeFileSync(path.join(ROOT, 'robots.txt'), ROBOTS_TXT);
+  fs.writeFileSync(resolveInsideRoot('robots.txt', 'robots.txt'), ROBOTS_TXT);
 
   const count = (type) => pages.filter((p) => p.type === type).length;
-  const umamiOn = Boolean(
-    (process.env.UMAMI_SCRIPT_URL || '').trim() &&
-      (process.env.UMAMI_WEBSITE_ID || '').trim(),
-  );
+  const umamiOn = Boolean(umamiConfig());
 
   console.log('Design Atlas pSEO build complete');
   console.log(`  styles     : ${count('style')} / ${systems.length} manifest systems`);
@@ -2495,8 +2603,9 @@ function main() {
   console.log(`  moods      : ${count('mood')} / ${moods.length}`);
   console.log(`  compare    : ${count('compare')} (target ${COMPARE_TARGET}, allowed ${MIN_COMPARE_PAGES}-${MAX_COMPARE_PAGES})`);
   console.log(`  for        : ${count('for')} / ${AGENTS.length}`);
-  console.log(`  sitemap    : ${sitemapEntries.length} URLs (1 home + ${pages.length} generated pages)`);
-  console.log(`  umami      : ${umamiOn ? 'injected' : 'disabled (UMAMI_SCRIPT_URL / UMAMI_WEBSITE_ID not both set)'}`);
+  console.log(`  sitemap    : ${sitemapEntries.length} URLs (1 home ${HOME_PATH} + ${pages.length} generated pages)`);
+  console.log(`  lastmod    : ${lastmod}${manifest.updated ? '' : ' (deterministic fallback)'}`);
+  console.log(`  umami      : ${umamiOn ? 'injected' : 'disabled (both UMAMI_SCRIPT_URL=https://... and UMAMI_WEBSITE_ID required)'}`);
   console.log(`  elapsed    : ${Date.now() - started} ms`);
 
   if (comparePairs.length < MIN_COMPARE_PAGES || comparePairs.length > MAX_COMPARE_PAGES) {
@@ -2506,4 +2615,8 @@ function main() {
   }
 }
 
-main();
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  main();
+}
+
+export { safeHttpUrl, assertSafeSlug, cnStyleLabel, cmpStr };

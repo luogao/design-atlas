@@ -2,20 +2,25 @@
 /**
  * Design Atlas — pSEO page acceptance verifier
  * --------------------------------------------
- * Zero-dependency Node ESM script. Run after `npm run build:seo`.
+ * Zero-dependency Node ESM script. Run after `npm run build`.
  *
  * Asserts:
  *   1. 100% of manifest.json systems have /styles/{id}/index.html.
  *   2. Every generated HTML page has non-empty <title>, <h1>, canonical link
  *      (matching its URL) and at least one valid JSON-LD block.
  *   3. Zero dead internal links / images (styles, categories, moods, compare,
- *      for, preview.png, stylesheet, favicon, ...).
- *   4. sitemap.xml URL count equals 1 homepage + all generated pages, with
- *      exact set equality and canonical https://design-atlas.com URLs.
- *   5. Structure counts match the spec (8 categories, 9 moods, 4 agents,
- *      40–60 compare pages) and style pages carry the required SEO blocks.
- *   6. Umami script is injected only when both env vars are set (and never as
- *      an empty tag when unset).
+ *      for, preview.png, stylesheet, favicon, ...), and every same-origin
+ *      https://design-atlas.com/... link resolves to a real file.
+ *   4. sitemap.xml URL count equals 1 homepage (/gallery/) + all generated
+ *      pages, with exact set equality and canonical https://design-atlas.com
+ *      URLs.
+ *   5. Structure matches the spec: exact category ID set (8), exact mood ID
+ *      set (9), 4 agents, 40–60 compare pages with no reverse-duplicate pairs
+ *      (a-vs-b / b-vs-a), and style pages carry the required SEO blocks.
+ *   6. The public homepage /gallery/index.html exists, is not a redirect, and
+ *      declares its self-referencing canonical.
+ *   7. Umami script is injected only when both env vars are set (https URL)
+ *      and never as an empty tag when unset.
  */
 
 import fs from 'node:fs';
@@ -25,6 +30,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const SITE = 'https://design-atlas.com';
+const HOME_PATH = '/gallery/';
 
 const errors = [];
 const warnings = [];
@@ -162,25 +168,84 @@ const allGeneratedFiles = [
   if (extraStyle.length) fail(`Unexpected extra style pages: ${extraStyle.slice(0, 5).join(', ')}`);
 }
 
-// 2. Structure counts
+// 2. Structure counts + exact ID sets
 {
-  if (categoryFiles.length !== categories.length) {
-    fail(`Category page count ${categoryFiles.length} != manifest categories ${categories.length}`);
-  } else pass('category count', `${categoryFiles.length}`);
+  const actualCategoryIds = new Set(categoryFiles.map((f) => f.split('/')[1]));
+  const expectedCategoryIds = new Set(categories.map((c) => c.id));
+  const missingCats = [...expectedCategoryIds].filter((id) => !actualCategoryIds.has(id)).sort();
+  const extraCats = [...actualCategoryIds].filter((id) => !expectedCategoryIds.has(id)).sort();
+  if (missingCats.length || extraCats.length) {
+    fail(`Category page ID mismatch: missing [${missingCats.join(', ')}], extra [${extraCats.join(', ')}]`);
+  } else {
+    pass('category IDs', `${categories.length} exact match (${[...expectedCategoryIds].sort().join(', ')})`);
+  }
 
-  if (moodFiles.length !== moods.length) {
-    fail(`Mood page count ${moodFiles.length} != manifest moods ${moods.length}`);
-  } else pass('mood count', `${moodFiles.length}`);
+  const actualMoodIds = new Set(moodFiles.map((f) => f.split('/')[1]));
+  const expectedMoodIds = new Set(moods);
+  const missingMoods = [...expectedMoodIds].filter((id) => !actualMoodIds.has(id)).sort();
+  const extraMoods = [...actualMoodIds].filter((id) => !expectedMoodIds.has(id)).sort();
+  if (missingMoods.length || extraMoods.length) {
+    fail(`Mood page ID mismatch: missing [${missingMoods.join(', ')}], extra [${extraMoods.join(', ')}]`);
+  } else {
+    pass('mood IDs', `${expectedMoodIds.size} exact match (${[...expectedMoodIds].sort().join(', ')})`);
+  }
 
   if (compareFiles.length < 40 || compareFiles.length > 60) {
     fail(`Compare page count ${compareFiles.length} outside required 40-60 range`);
   } else pass('compare count', `${compareFiles.length} (within 40-60)`);
 
+  const seenPairs = new Map();
+  for (const f of compareFiles) {
+    const slug = f.split('/')[1];
+    const parts = String(slug).split('-vs-');
+    if (parts.length !== 2 || !parts[0] || !parts[1]) {
+      fail(`Invalid compare slug (expected a-vs-b): ${slug}`);
+      continue;
+    }
+    const [a, b] = parts;
+    if (a === b) fail(`Compare page compares a system with itself: ${slug}`);
+    const unordered = [a, b].sort().join('\u0000');
+    if (seenPairs.has(unordered)) {
+      fail(`Duplicate/reverse compare pair: ${slug} duplicates ${seenPairs.get(unordered)}`);
+    } else {
+      seenPairs.set(unordered, slug);
+    }
+  }
+  if (seenPairs.size === compareFiles.length) {
+    pass('compare pairs', 'unique unordered pairs, no a-vs-b / b-vs-a duplication');
+  }
+
   const agents = ['claude-code', 'codex', 'cursor', 'tailwind'];
+  const actualAgentIds = new Set(forFiles.map((f) => f.split('/')[1]));
   const missingAgents = agents.filter((a) => !exists(`for/${a}/index.html`));
-  if (missingAgents.length || forFiles.length !== agents.length) {
-    fail(`/for/ pages invalid: found ${forFiles.length}, missing ${missingAgents.join(', ') || 'none'}`);
+  const extraAgents = [...actualAgentIds].filter((a) => !agents.includes(a)).sort();
+  if (missingAgents.length || extraAgents.length || forFiles.length !== agents.length) {
+    fail(`/for/ pages invalid: found ${forFiles.length}, missing ${missingAgents.join(', ') || 'none'}, extra ${extraAgents.join(', ') || 'none'}`);
   } else pass('for count', `${forFiles.length}`);
+
+  // Public homepage: gallery/index.html must exist, be a real page (not the
+  // root redirect), and self-canonicalize to https://design-atlas.com/gallery/.
+  {
+    const galleryRel = 'gallery/index.html';
+    if (!exists(galleryRel)) {
+      fail(`Missing homepage ${galleryRel}`);
+    } else {
+      const galleryHtml = fs.readFileSync(path.join(ROOT, galleryRel), 'utf8');
+      const isRedirect =
+        /<meta[^>]+http-equiv=["']?refresh/i.test(galleryHtml) ||
+        /location\.(?:replace|href)\s*\(/i.test(galleryHtml);
+      if (isRedirect) fail(`${galleryRel} must be a real homepage, not a redirect page`);
+      const canonicalMatch = galleryHtml.match(
+        /<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i,
+      );
+      const canonical = canonicalMatch ? decodeEntities(canonicalMatch[1]) : '';
+      if (canonical !== `${SITE}${HOME_PATH}`) {
+        fail(`${galleryRel}: canonical ${canonical || '(missing)'} != ${SITE}${HOME_PATH}`);
+      } else if (!isRedirect) {
+        pass('homepage canonical', `${SITE}${HOME_PATH}`);
+      }
+    }
+  }
 
   if (!exists('seo/seo.css')) fail('Missing /seo/seo.css');
   if (!exists('robots.txt')) fail('Missing /robots.txt');
@@ -195,6 +260,8 @@ const allGeneratedFiles = [
 // 3. Per-page assertions + internal link graph
 const linkTotals = { internal: 0, external: 0, checkedFiles: 0 };
 const deadLinks = [];
+const deadSameDomain = [];
+let sameDomainLinks = 0;
 let stylePagesWithPreview = 0;
 let stylePagesWithFourRelated = 0;
 let stylePagesWithRequiredBlocks = 0;
@@ -302,7 +369,7 @@ for (const group of Object.keys(knownGroups)) {
       }
     }
 
-    if (html.includes(`href="https://gaogao.dev"`) && html.includes('class="site-footer"')) {
+    if (/href="https:\/\/gaogao\.dev\/?"/.test(html) && html.includes('class="site-footer"')) {
       pagesWithGaogaoFooter += 1;
     } else {
       fail(`${file}: footer missing link to https://gaogao.dev`);
@@ -345,7 +412,44 @@ for (const group of Object.keys(knownGroups)) {
         deadLinks.push({ page: file, tag, href: rawUrl, resolved: resolved.path });
       }
     }
+
+    // Same-domain absolute URLs (canonical, OG, JSON-LD, absolute links) must
+    // resolve to a real file in the deployed assets tree.
+    const siteUrlRe = /https:\/\/design-atlas\.com(\/[^"'\s<>\\)]*)?/g;
+    let sm;
+    while ((sm = siteUrlRe.exec(html))) {
+      let pathname = decodeEntities(sm[1] || '/').replace(/[?#].*$/, '');
+      if (!pathname) pathname = '/';
+      let relTarget = pathname.replace(/^\/+/, '');
+      let target;
+      if (pathname.endsWith('/')) {
+        target = path.posix.join(relTarget, 'index.html');
+      } else if (exists(relTarget)) {
+        target = relTarget;
+      } else if (exists(path.posix.join(relTarget, 'index.html'))) {
+        target = path.posix.join(relTarget, 'index.html');
+      } else {
+        target = relTarget;
+      }
+      sameDomainLinks += 1;
+      if (!exists(target)) {
+        deadSameDomain.push({
+          page: file,
+          url: `${SITE}${pathname}`,
+          resolved: target,
+        });
+      }
+    }
   }
+}
+
+if (deadSameDomain.length) {
+  for (const d of deadSameDomain.slice(0, 30)) {
+    fail(`Dead same-domain URL in ${d.page}: ${d.url} -> ${d.resolved}`);
+  }
+  if (deadSameDomain.length > 30) fail(`... and ${deadSameDomain.length - 30} more dead same-domain URLs`);
+} else {
+  pass('same-domain absolute URLs', `0 dead across ${linkTotals.checkedFiles} pages (${sameDomainLinks} URLs)`);
 }
 
 if (deadLinks.length) {
@@ -379,7 +483,7 @@ if (stylePagesWithPreview === systems.length) {
       decodeEntities(m[1]).trim(),
     );
     const expected = [
-      `${SITE}/`,
+      `${SITE}${HOME_PATH}`,
       ...allGeneratedFiles.map((f) => {
         const dir = path.posix.dirname(f);
         return `${SITE}/${dir}/`;
@@ -389,8 +493,8 @@ if (stylePagesWithPreview === systems.length) {
     const locSet = new Set(locs);
 
     if (locs.length !== expected.length) {
-      fail(`sitemap.xml URL count ${locs.length} != expected ${expected.length} (1 home + ${allGeneratedFiles.length} generated pages)`);
-    } else pass('sitemap count', `${locs.length} URLs = 1 home + ${allGeneratedFiles.length} generated pages`);
+      fail(`sitemap.xml URL count ${locs.length} != expected ${expected.length} (1 home ${HOME_PATH} + ${allGeneratedFiles.length} generated pages)`);
+    } else pass('sitemap count', `${locs.length} URLs = 1 home ${HOME_PATH} + ${allGeneratedFiles.length} generated pages`);
 
     if (locSet.size !== locs.length) fail('sitemap.xml contains duplicate <loc> entries');
 

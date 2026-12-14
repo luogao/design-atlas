@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "node scripts/build-seo-pages.mjs",
     "build:seo": "node scripts/build-seo-pages.mjs",
     "verify:seo": "node scripts/verify-seo-pages.mjs",
     "test:seo": "node scripts/build-seo-pages.mjs && node scripts/verify-seo-pages.mjs",
