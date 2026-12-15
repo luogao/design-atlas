@@ -1,0 +1,27 @@
+# Cloudflare Workers Assets ignore list
+# Only public site assets are uploaded (gallery/, systems/, palettes/,
+# manifest.json, palettes_manifest.json, index.html, and generated pSEO pages).
+.git/
+node_modules/
+.wrangler/
+.agents/
+.claude/
+.cursor/
+scripts/
+collector/
+server/
+_templates/
+_vendor/
+docs/
+tmp/
+v2ex-promo/
+package.json
+package-lock.json
+wrangler.jsonc
+.gitignore
+.assetsignore
+README.md
+categories.md
+sources.md
+manifest.schema.json
+.DS_Store

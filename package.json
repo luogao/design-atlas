@@ -4,7 +4,12 @@
   "description": "> 视觉设计风格聚合库 — 收录、分类、展示好看的 CSS 设计 token 和视觉设计系统。",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "node scripts/build-seo-pages.mjs",
+    "build:seo": "node scripts/build-seo-pages.mjs",
+    "verify:seo": "node scripts/verify-seo-pages.mjs",
+    "test:seo": "node scripts/build-seo-pages.mjs && node scripts/verify-seo-pages.mjs",
+    "notify:indexnow": "node scripts/notify-indexnow.mjs"
   },
   "keywords": [],
   "author": "",

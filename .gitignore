@@ -25,3 +25,13 @@ tmp/
 .cursor/
 .claude/
 v2ex-promo/
+
+# pSEO generated pages (npm run build:seo → scripts/build-seo-pages.mjs)
+/styles/
+/categories/
+/moods/
+/compare/
+/for/
+/seo/
+/sitemap.xml
+/robots.txt
