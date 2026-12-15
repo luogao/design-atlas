@@ -6,7 +6,7 @@ Weekly cron job that:
 1. Scans GitHub trending CSS repos and awesome-niche-css list (via opencli browser)
 2. Filters candidates: retro/classless/artistic aesthetics, 300+ stars, not already in atlas
 3. Auto-ingests qualifying repos (top 3 per run)
-4. Git commit + push → Cloudflare Pages auto-deploy
+4. Git commit + push → pSEO rebuild + Cloudflare Workers deploy
 """
 
 import json, os, re, subprocess, sys, time
@@ -18,6 +18,9 @@ INGEST_SCRIPT = BASE_DIR / 'collector' / 'ingest.py'
 CANDIDATE_FILE = BASE_DIR / 'collector' / 'candidates.json'
 MIN_STARS = 300
 OPENCLI_SESSION = 'designatlas'
+NODE_BIN_DIR = '/Users/gaogao/.nvm/versions/node/v24.19.0/bin'
+GALLERY_INDEX = BASE_DIR / 'gallery' / 'index.html'
+CF_TOKEN_KEYCHAIN_SERVICE = 'CLOUDFLARE_API_TOKEN'
 
 # ─── Helpers ───
 
@@ -60,6 +63,99 @@ def get_existing_repos(manifest):
             if d.is_dir() and len(d.name) > 4:
                 repos.add(d.name.lower())
     return repos
+
+# ─── pSEO Build + Deploy Helpers ───
+
+def _deploy_env():
+    """Process env with the nvm node bin dir prepended to PATH."""
+    env = os.environ.copy()
+    parts = [p for p in (env.get('PATH') or '').split(os.pathsep) if p and p != NODE_BIN_DIR]
+    env['PATH'] = os.pathsep.join([NODE_BIN_DIR] + parts)
+    return env
+
+
+def _umami_env(env):
+    """Resolve (UMAMI_SCRIPT_URL, UMAMI_WEBSITE_ID): env wins, else parse gallery/index.html."""
+    src = (env.get('UMAMI_SCRIPT_URL') or '').strip()
+    wid = (env.get('UMAMI_WEBSITE_ID') or '').strip()
+    if src and wid:
+        return src, wid
+    try:
+        html = GALLERY_INDEX.read_text(encoding='utf-8', errors='ignore')
+    except OSError:
+        return src, wid
+    if not src:
+        m = re.search(r'src="(https://[^"]+/script\.js)"[^>]*data-website-id="([^"]+)"', html)
+        if m:
+            src, wid = m.group(1), wid or m.group(2)
+    if not wid:
+        m = re.search(r'data-website-id="([^"]+)"', html)
+        if m:
+            wid = m.group(1)
+    return src, wid
+
+
+def _keychain_cloudflare_token():
+    """Read CLOUDFLARE_API_TOKEN from macOS Keychain; '' when unavailable."""
+    if sys.platform != 'darwin':
+        return ''
+    try:
+        r = subprocess.run(
+            ['security', 'find-generic-password', '-s', CF_TOKEN_KEYCHAIN_SERVICE, '-w'],
+            capture_output=True, text=True, timeout=15)
+    except Exception:
+        return ''
+    if r.returncode != 0:
+        return ''
+    return (r.stdout or '').strip()
+
+
+def build_and_deploy_seo():
+    """Idempotent pSEO rebuild + Cloudflare Workers deploy after new ingests.
+
+    Never raises and never logs secrets; a failure here does not undo the
+    collector's git push.
+    """
+    env = _deploy_env()
+    src, wid = _umami_env(env)
+    if src:
+        env['UMAMI_SCRIPT_URL'] = src
+    if wid:
+        env['UMAMI_WEBSITE_ID'] = wid
+    umami_on = bool(src and wid)
+    log(f"\n🏗️  Rebuilding pSEO pages (Umami {'on' if umami_on else 'off'})...")
+    try:
+        build = subprocess.run(['npm', 'run', 'build'], cwd=str(BASE_DIR), env=env,
+                               capture_output=True, text=True, timeout=300)
+    except Exception as e:
+        log(f"⚠️  pSEO build failed to start: {e}")
+        return False
+    if build.returncode != 0:
+        tail = ((build.stderr or '') + (build.stdout or '')).strip()[-300:]
+        log(f"⚠️  pSEO build exit {build.returncode}: {tail}")
+        return False
+    log("✅ pSEO build OK")
+
+    token = _keychain_cloudflare_token()
+    if not token:
+        log("⚠️  CLOUDFLARE_API_TOKEN not found in Keychain — skipping wrangler deploy")
+        return False
+    env['CLOUDFLARE_API_TOKEN'] = token
+    log("🚀 Deploying to Cloudflare Workers (npx wrangler deploy)...")
+    try:
+        deploy = subprocess.run(['npx', '--yes', 'wrangler', 'deploy'],
+                                cwd=str(BASE_DIR), env=env,
+                                capture_output=True, text=True, timeout=600)
+    except Exception as e:
+        log(f"⚠️  wrangler deploy failed to start: {e}")
+        return False
+    if deploy.returncode == 0:
+        log("✅ Cloudflare Workers deploy OK → https://design-atlas.com")
+        return True
+    tail = ((deploy.stderr or '') + (deploy.stdout or '')).strip()[-300:]
+    tail = tail.replace(token, '***')
+    log(f"⚠️  wrangler deploy exit {deploy.returncode}: {tail}")
+    return False
 
 # ─── OpenCLI Browser Helpers ───
 
@@ -535,11 +631,14 @@ def main():
         push = subprocess.run(['git', 'push'], cwd=str(BASE_DIR),
                               capture_output=True, text=True)
         if push.returncode == 0:
-            log("✅ git push OK → Cloudflare Pages deploy triggered")
+            log("✅ git push OK → rebuilding pSEO pages + Cloudflare Workers deploy")
         else:
             log(f"⚠️  git push exit {push.returncode}: "
                 f"{((push.stderr or '') + (push.stdout or '')).strip()[:200]}")
             log("   SSH may be Clash-proxied — verify remote HEAD via GitHub API")
+
+        # Rebuild generated pSEO pages (gitignored) and deploy to Cloudflare Workers.
+        build_and_deploy_seo()
 
     log(f"\n{'='*50}")
     log(f"📊 {ingested}/{len(candidates)} ingested")
