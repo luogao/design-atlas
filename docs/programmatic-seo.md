@@ -68,10 +68,10 @@ UMAMI_WEBSITE_ID=<website-id> \
 npm run build
 ```
 
-**与现有 `gallery/index.html` 保持一致**：`gallery/index.html` 目前直接写死了自托管 Umami（`https://umami.zmy.pink/script.js`）与其 website id。为避免在 pSEO 脚本里写死私有 ID，构建脚本继续采用 env 驱动；如需全站统计一致，在 Cloudflare 构建环境变量中设置：
+**与现有 `gallery/index.html` 保持一致**：`gallery/index.html` 目前直接写死了自托管 Umami（`https://umami.deeplife.chat/script.js`）与其 website id。为避免在 pSEO 脚本里写死私有 ID，构建脚本继续采用 env 驱动；如需全站统计一致，在 Cloudflare 构建环境变量中设置：
 
 ```bash
-UMAMI_SCRIPT_URL=https://umami.zmy.pink/script.js
+UMAMI_SCRIPT_URL=https://umami.deeplife.chat/script.js
 UMAMI_WEBSITE_ID=<与 gallery/index.html 相同的 website id>
 ```
 
