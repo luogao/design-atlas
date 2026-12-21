@@ -1,0 +1,48 @@
+/* ambientcss — Design Tokens
+   Source: packages/ambient-css/src/ambient.css (@ambientcss/css v0.1, MIT)
+   Values copied from the framework's :root + .amb-* utility classes. */
+
+:root {
+  /* ── 光源（scene lighting，写在任意祖先上、自动继承） ───────────── */
+  --amb-light-x: -1;                 /* 水平光向 -1 左 … 1 右 */
+  --amb-light-y: -1;                 /* 垂直光向 -1 上 … 1 下（默认左上光） */
+  --amb-key-light-intensity: 0.9;    /* 主光强度 0..1 → 高光/投影幅度 */
+  --amb-fill-light-intensity: 0.7;   /* 补光强度 0..1 → 阴影软度 */
+  --amb-light-hue: 234;              /* 光色相 0..360（默认偏冷 234） */
+  --amb-light-saturation: 15%;       /* 光色饱和 */
+  --amb-light-distance: 0px;
+
+  /* ── 材质（surface） ─────────────────────────────────────────── */
+  --amb-albedo: color(srgb-linear 0.82 0.82 0.82); /* 全照下的漫反射率 ≈ #e8e8e8 */
+  --amb-shade: 1;                                  /* albedo 的倍率：0.07 暗井 … 1.16 亮盖 */
+  --amb-highlight-color: coral;
+  --amb-lume-hue: 17;
+
+  /* ── 边缘 / 深度 ─────────────────────────────────────────────── */
+  --amb-chamfer: 0;                  /* 斜切（chamfer）开关，.amb-chamfer / -2 置 1 */
+  --amb-fillet: 0;                   /* 圆角倒角（fillet）开关，.amb-fillet / -2 置 1 */
+  --amb-chamfer-width: 1;
+  --amb-fillet-width: 1;
+  --amb-thickness: 0;                /* 板厚 0/1/2 → 倒角与投影的耦合量 */
+  --amb-elevation: 0;                /* 悬浮高度 0/1/2/3 → 投影 6.8px/级 */
+
+  /* ── 质感（specular 反射） ───────────────────────────────────── */
+  --amb-mat-specular: 0;             /* 0 matte … 1 shiny/glass */
+  --amb-mat-roughness: 1;
+  --amb-mat-opacity: 1;
+  --amb-grain-amount: 1;             /* 拉丝/喷砂微起伏振幅 */
+  --amb-curve-scale: 1;              /* 凹凸面深度倍率 */
+
+  /* ── 自发光指示灯（.amb-emit-*） ─────────────────────────────── */
+  --amb-emit-red: #ef4444;
+  --amb-emit-green: #4ade80;
+  --amb-emit-amber: #f59e0b;
+  --amb-emit-cyan: #22d3d3;
+  --amb-emit-blue: #3b82f6;
+  --amb-emit-white: #ffffff;
+}
+
+/* 烘焙预设（apps/demo/public/baked/*.css）：六种灯光场景 desk(36° 暖台灯) /
+   golden / overcast / overhead / studio / sun，各带 light + dark 两版，
+   输出成静态 .ambk-* 类（surface / card / panel / button / key / well /
+   knob / dish / glass / metal / rubber / led），不依赖任何自定义属性。 */

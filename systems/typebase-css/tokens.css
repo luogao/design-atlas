@@ -1,0 +1,28 @@
+/* typebase.css — Design Tokens
+   Source: typebase.css (root file, 92 lines, MIT) — a typography-only boilerplate.
+   No colours and no CSS custom properties in the original: every value below is
+   a literal copied out of the stylesheet (line numbers in the comments). */
+
+:root {
+  /* ── 基准（html） ───────────────────────────────────────────── */
+  --tb-font-body: serif;              /* html { font-family: serif }  L5  — 自己换掉 */
+  --tb-font-heading: sans-serif;      /* h1..h6 { font-family: sans-serif } L44 */
+  --tb-font-size-root: 137.5%;        /* html { font-size: 137.5% }  L6  → 22px 基准 */
+  --tb-line-height: 1.5rem;           /* 全局垂直节律单位  L11/L22/L32/L47 */
+  --tb-margin-block: 1.5rem;          /* p / ul / ol / blockquote 上下距 L12-13 */
+  --tb-heading-margin-top: 3rem;      /* h1 / h2 上方额外留白 L52/L57 */
+
+  /* ── 模数（√2 ≈ 1.414 等比） ────────────────────────────────── */
+  --tb-scale-ratio: 1.414;
+  --tb-h1-size: 4.242rem;             /* L50 */  --tb-h1-line: 4.5rem;   /* L51 = 3 × 1.5rem */
+  --tb-h2-size: 2.828rem;             /* L55 */  --tb-h2-line: 3rem;     /* L56 = 2 × 1.5rem */
+  --tb-h3-size: 1.414rem;             /* L60 */
+  --tb-h4-size: 0.707rem;             /* L63 */
+  --tb-h5-size: 0.4713rem;            /* L66 */
+  --tb-h6-size: 0.3535rem;            /* L69 */
+  --tb-lead-size: 1.414rem;           /* .lead  L88 */
+
+  /* ── 表格 / 代码 ────────────────────────────────────────────── */
+  --tb-td-line-height: 33px;          /* table td, th  L80（= 1.5rem @137.5% 的实测值） */
+  --tb-table-border-spacing: 0px;     /* table  L74 */
+}
